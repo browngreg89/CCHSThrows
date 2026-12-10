@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36140638/README.md)
+[README.md](https://github.com/user-attachments/files/36141266/README.md)
 # CCHS Throws
 
 A phone-friendly training tracker for a high school shot putter. Log lifts, throws, meets and recovery in one place, then share a weekly summary with a coach or mentor.

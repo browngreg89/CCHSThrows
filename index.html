@@ -469,7 +469,11 @@ const GLOSS=[
 ["Mobility: ankles and hamstrings","Ankle rocks","Knee over toes against a wall with your heel down. Rock forward and back.",""],
 ["Mobility: ankles and hamstrings","Hamstring stretch","Standing or lying, straighten one leg and gently hinge forward or pull it toward you.",""]];
 const KEYD=[["2027-02-07","Divisional entries due on Athletic.net, 8 PM"],["2027-02-08","Preliminary lists posted, 3 PM"],["2027-02-09","Final divisional lists posted, noon"],["2027-02-15","Meet of Champions entries due, 8 PM"],["2027-02-17","Meet of Champions final lists, 5 PM"],["2027-02-27","New England Championship, 10:30 AM (top 6 from Meet of Champions)"]];
-const SCHED=[["2026-12-22","Boys varsity at Chelmsford, Reggie Lewis Track Center, 5:00 PM"]];
+const SCHED=[["2026-12-22","Boys varsity vs. Chelmsford, Reggie Lewis Track Center, 5:00 PM"],
+ ["2027-01-13","Boys varsity vs. Lowell and North Andover, The TRACK at New Balance, 4:15 PM"],
+ ["2027-01-20","Boys varsity vs. Billerica and Andover, Reggie Lewis Track Center, 6:30 PM"],
+ ["2027-01-28","MVC Open Meet, Reggie Lewis Track Center, 4:00 PM"],
+ ["2027-02-05","MVC Championship, Reggie Lewis Track Center, 2:00 PM",true]];
 const DELOAD=["2026-12-28","2027-01-25"];
 const PHASES=[["2026-12-09","2027-01-03","Build phase: technique first, small weight jumps."],["2027-01-04","2027-01-31","Push phase: heaviest lifting block."],["2027-02-01","2027-02-14","Peak phase: cut sets by a third, keep the weights."]];
 const JF=[["drills","Drills"],["nthrows","Throws taken"],["focus","Technique focus"],["concern","Concerns"],["effort","Lift effort"],["felt","Practice felt"],["throw","Best full throw (practice)"],["stand","Best stand throw (practice)"],["sleep","Sleep (hours)"],["sore","Soreness"],["good","Felt good"],["fix","To fix"]];
@@ -491,7 +495,7 @@ function norm(e){e.done=e.done||{};e.w=e.w||{};e.j=e.j||{};e.t=e.t||{};e.p=e.p||
 function entry(){const k=key(sel);if(!data[k])data[k]={done:{},w:{},j:{}};return norm(data[k])}
 function hasData(k){const e=data[k];if(!e)return false;norm(e);return [e.done,e.j,e.w].some(o=>Object.keys(o).some(a=>o[a]))||Object.keys(e.t).some(a=>e.t[a]&&+e.t[a].w>0)||!!(e.p.bj||e.p.oh)}
 function meetsOn(k){return SCHED.concat(sd.meets||[]).filter(m=>m[0]===k).map(m=>m[1])}
-function isBig(m){return !!(sd.big||{})[m[0]+"|"+m[1]]}
+function isBig(m){const b=sd.big||{},k=m[0]+"|"+m[1];return k in b?!!b[k]:m[2]===true}
 function bigOn(k){return SCHED.concat(sd.meets||[]).filter(m=>m[0]===k&&isBig(m)).map(m=>m[1])}
 const SPRINT=[["Warm-up jog and drills","10 min: easy jog, leg swings, A-skips, high knees, butt kicks"],
  ["Accelerations","6 x 20 yd from a standing start. Walk back, full rest between","Notes, e.g. 6 done, felt quick"],
@@ -776,7 +780,7 @@ function rows(box,list,meets){box.textContent="";list.forEach(x=>{
   const c=el("div",{"class":"ex"}),r=el("div",{"class":"row"}),l=el("label",{},dl(x[0])+": "+x[1]);
   l.appendChild(el("small",{},away(x[0])+(meets&&isBig(x)?" · big meet: 2 light days before":"")));r.appendChild(l);
   if(meets){const bl=el("label",{"class":"bigchk"}),bc=el("input",{type:"checkbox","aria-label":"Big meet: "+x[1]});bc.checked=isBig(x);
-    bc.onchange=()=>{sd.big=sd.big||{};const k=x[0]+"|"+x[1];if(bc.checked)sd.big[k]=true;else delete sd.big[k];ssave();drawSeason();drawAll()};
+    bc.onchange=()=>{sd.big=sd.big||{};const k=x[0]+"|"+x[1];sd.big[k]=bc.checked;ssave();drawSeason();drawAll()};
     bl.appendChild(bc);bl.appendChild(el("span",{},"Big"));r.appendChild(bl)}
   if((sd.meets||[]).indexOf(x)>-1){const b=el("button",{"aria-label":"Remove "+x[1]},"Remove");
     b.onclick=()=>{sd.meets=sd.meets.filter(m=>m!==x);ssave();drawSeason()};r.appendChild(b)}

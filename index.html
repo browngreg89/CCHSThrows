@@ -101,6 +101,7 @@ input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent);flex:none
 .hint{font-size:13px;color:var(--mute);margin:4px 0 0}
 #pdoneWrap{margin-top:10px}
 #pdoneWrap .lbl{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+.finchk{margin:6px 0 4px;padding:8px 0;border-top:1px dashed var(--line)}
 .pdone{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .pdone button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 15px Barlow,sans-serif}
 .pdone button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -200,6 +201,10 @@ details.sec>summary .sm.ok::before{content:"✓ ";color:var(--mark)}
     <div class="field"><label for="a1">Attempt 1</label><input id="a1" type="text" data-dist data-foul></div>
     <div class="field"><label for="a2">Attempt 2</label><input id="a2" type="text" data-dist data-foul></div>
     <div class="field"><label for="a3">Attempt 3</label><input id="a3" type="text" data-dist data-foul></div>
+  </div>
+  <label class="chk finchk"><input type="checkbox" id="finals"><span>Made finals <small>Tick it to enter attempts 4 to 6</small></span></label>
+  <p class="dwarn" id="finWarn"></p>
+  <div id="finalsBox" hidden>
     <div class="field"><label for="a4">Attempt 4 (finals)</label><input id="a4" type="text" data-dist data-foul></div>
     <div class="field"><label for="a5">Attempt 5 (finals)</label><input id="a5" type="text" data-dist data-foul></div>
     <div class="field"><label for="a6">Attempt 6 (finals)</label><input id="a6" type="text" data-dist data-foul></div>
@@ -210,7 +215,6 @@ details.sec>summary .sm.ok::before{content:"✓ ";color:var(--mark)}
     <div><label for="field">Throwers in the event</label><input id="field" type="number" min="1" inputmode="numeric" placeholder="e.g. 22"></div>
     <div><label for="pts">Team points scored</label><input id="pts" type="number" min="0" step="0.5" inputmode="decimal" placeholder="e.g. 3"></div>
   </div>
-  <label class="chk"><input type="checkbox" id="finals"><span>Made finals <small>Got the extra throws (attempts 4 to 6)</small></span></label>
   </details>
   <div class="ex" id="filmBox"><div class="row"><input type="checkbox" id="filmed"><label for="filmed">Filmed today<small>Throws on video, at practice or a meet. Filming tips are in the Glossary.</small></label></div>
     <div class="row" id="sentRow" hidden><input type="checkbox" id="sent"><label for="sent">Sent the video to the coach<small>Share clips before the next practice so the coach can give you a cue</small></label></div>
@@ -976,7 +980,12 @@ function drawDay(){
     const pm=prevBest(k=>hasMeetRes(k)?meetBest(norm(data[k])):null);prShow($("meetBest"),mb!==null&&pm!==null&&mb>pm?"New meet personal best":"")}
   JF.forEach(([f])=>{const n=$(f);n.value=e.j[f]||"";n.oninput=()=>{entry().j[f]=n.value;persist();drawWeek();glide()}});
   ["a1","a2","a3","a4","a5","a6","place","field","pts"].forEach(f=>{const n=$(f);n.value=e.j[f]||"";n.oninput=()=>{entry().j[f]=n.value;persist();drawWeek();mbshow()}});
-  const fin=$("finals");fin.checked=!!e.j.finals;fin.onchange=()=>{entry().j.finals=fin.checked?"yes":"";persist();drawWeek()};
+  const fin=$("finals"),fbx=$("finalsBox"),fw=$("finWarn"),hasF=()=>["a4","a5","a6"].some(f=>entry().j[f]);
+  fin.checked=!!e.j.finals||hasF();fbx.hidden=!fin.checked;fw.textContent="";
+  let finArm=false;const finLbl=fin.parentNode.querySelector("small"),finTxt="Tick it to enter attempts 4 to 6";finLbl.textContent=finTxt;
+  fin.onchange=()=>{if(!fin.checked&&hasF()&&!finArm){finArm=true;fin.checked=true;finLbl.textContent="Tap again to clear attempts 4 to 6";fw.textContent="Untick once more to clear and hide the finals marks.";return}
+    if(!fin.checked&&finArm){const en=entry();["a4","a5","a6"].forEach(f=>{delete en.j[f];const n=$(f);n.value="";if(n._dw)n._dw()});toast("Finals attempts cleared")}
+    finArm=false;finLbl.textContent=finTxt;fw.textContent="";entry().j.finals=fin.checked?"yes":"";fbx.hidden=!fin.checked;persist();drawWeek();mbshow()};
   glide();mbshow();refreshDist();
   const fb=$("filmed"),sb=$("sent");fb.checked=!!e.j.filmed;sb.checked=!!e.j.sent;$("sentRow").hidden=!fb.checked;
   fb.onchange=()=>{entry().j.filmed=fb.checked?"yes":"";$("sentRow").hidden=!fb.checked;persist();drawWeek()};

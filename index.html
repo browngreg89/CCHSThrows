@@ -131,6 +131,12 @@ summary{padding:11px 0;font-weight:600;cursor:pointer}
     <div><label for="a6">Attempt 6 (finals)</label><input id="a6" type="text"></div>
   </div>
   <p class="dtime" id="meetBest"></p>
+  <div class="grid">
+    <div><label for="place">Place</label><input id="place" type="number" min="1" inputmode="numeric" placeholder="e.g. 4"></div>
+    <div><label for="field">Throwers in the event</label><input id="field" type="number" min="1" inputmode="numeric" placeholder="e.g. 22"></div>
+    <div><label for="pts">Team points scored</label><input id="pts" type="number" min="0" step="0.5" inputmode="decimal" placeholder="e.g. 3"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="finals"><span>Made finals <small>Got the extra throws (attempts 4 to 6)</small></span></label>
   </div>
   <div class="ex" id="filmBox"><div class="row"><input type="checkbox" id="filmed"><label for="filmed">Filmed today<small>Throws on video, at practice or a meet. Filming tips are in the Glossary.</small></label></div>
     <div class="row" id="sentRow" hidden><input type="checkbox" id="sent"><label for="sent">Sent the video to the coach<small>Share clips before the next practice so the coach can give you a cue</small></label></div></div>
@@ -377,13 +383,35 @@ Based on the log, is my progress on track? What two or three things in training 
 .brow .bar b.low{background:var(--mark)}
 .brow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .brow .d{color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+@media(min-width:520px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile small{display:block;font-size:13px;color:var(--mute)}
+.tile b{display:block;font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:clamp(22px,6vw,28px);line-height:1.15;white-space:nowrap}
+.tile span{display:block;font-size:13px;color:var(--mute)}
+.tile span.up{color:var(--ink);font-weight:600}
+.mcard{border-top:1px solid var(--line);padding:10px 0}
+.mcard:first-child{border-top:0;padding-top:2px}
+.mcard h4{margin:0;font-size:16px}
+.mcard .meta{font-size:13px;color:var(--mute);margin:1px 0 6px}
+.att{display:grid;grid-template-columns:1.6em minmax(0,1fr) 4.4em;gap:8px;align-items:center;font-size:14px;padding:2px 0}
+.att .bar{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+.att .bar b{display:block;height:100%;border-radius:7px;background:var(--bar)}
+.att .bar b.best{background:var(--mark)}
+.att .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.att .n{color:var(--mute)}
+.fline{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--mute);margin:4px 0 2px}
+.fline::after{content:"";flex:1;border-top:1px dashed var(--line)}
+.att.foul .v{color:var(--mute)}
 .pempty{color:var(--mute);font-size:14px;margin:4px 0}
 .chg{font-size:13px;color:var(--mute)}
 </style>
   <h2>Progress</h2>
   <p class="plan">Everything logged so far, in one place. Charts fill in as the season goes.</p>
+  <div class="tiles" id="pTiles"></div>
   <div class="pcard"><h3>Throws</h3><p class="take" id="pThrowTake"></p><div class="chart" id="pThrow"></div>
     <div class="legend"><span><i style="border-radius:50%;border:2px solid var(--mute)"></i>Practice best (full throw)</span><span><i style="background:var(--mark);transform:rotate(45deg)"></i>Meet best</span><span><i style="height:0;border-top:2px dashed var(--ink);width:14px"></i>Goal</span></div></div>
+  <div class="pcard"><h3>Meet by meet</h3><p class="take" id="pMeetTake"></p><div id="pMeets"></div></div>
   <div class="pcard"><h3>Glide gap</h3><p class="take" id="pGlideTake"></p><div class="chart" id="pGlide" style="height:170px"></div>
     <div class="legend"><span>How much farther the full throw goes than the stand throw, on days both were logged.</span></div></div>
   <div class="pcard"><h3>Strength checks</h3><div id="pStr"></div></div>
@@ -654,6 +682,8 @@ function weekDays(w){return [0,1,2,3,4,5,6].map(i=>{const d=new Date(w);d.setDat
 function ftIn(s){const m=String(s||"").match(/(\d+(?:\.\d+)?)[^\d]*(\d+(?:\.\d+)?)?/);if(!m)return null;const f=+m[1],i=+(m[2]||0);if(f<5||f>90||i>=12.01)return null;return f+i/12}
 function fmt(v){const t=Math.round(v*48)/4,f=Math.floor(t/12),i=t-f*12;return f?f+" ft "+i+" in":i+" in"}
 
+function ordn(n){n=+n;const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+function placeTxt(e){return e.j.place?ordn(e.j.place)+(e.j.field?" of "+e.j.field:""):""}
 function isMeetDay(k){return meetsOn(k).length>0}
 function meetBest(e){let b=null;if(!e||!e.j)return null;["a1","a2","a3","a4","a5","a6","throw"].forEach(f=>{const v=ftIn(e.j[f]);if(v!==null&&(b===null||v>b))b=v});return b}
 function pracBest(e,f){return e&&e.j?ftIn(e.j[f||"throw"]):null}
@@ -794,7 +824,8 @@ function drawDay(){
   function glide(){const e4=entry(),f=pracBest(e4),st=pracBest(e4,"stand");$("glideGap").textContent=f!==null&&st!==null?(f>st?"The glide adds "+fmt(f-st)+" over the stand throw.":"Full throw isn’t beating the stand throw yet. Worth asking the coach about the glide."):""}
   function mbshow(){const mb=meetBest(entry());$("meetBest").textContent=mb===null?"":"Best meet mark: "+fmt(mb)}
   JF.forEach(([f])=>{const n=$(f);n.value=e.j[f]||"";n.oninput=()=>{entry().j[f]=n.value;persist();drawWeek();glide()}});
-  ["a1","a2","a3","a4","a5","a6"].forEach(f=>{const n=$(f);n.value=e.j[f]||"";n.oninput=()=>{entry().j[f]=n.value;persist();drawWeek();mbshow()}});
+  ["a1","a2","a3","a4","a5","a6","place","field","pts"].forEach(f=>{const n=$(f);n.value=e.j[f]||"";n.oninput=()=>{entry().j[f]=n.value;persist();drawWeek();mbshow()}});
+  const fin=$("finals");fin.checked=!!e.j.finals;fin.onchange=()=>{entry().j.finals=fin.checked?"yes":"";persist();drawWeek()};
   glide();mbshow();
   const fb=$("filmed"),sb=$("sent");fb.checked=!!e.j.filmed;sb.checked=!!e.j.sent;$("sentRow").hidden=!fb.checked;
   fb.onchange=()=>{entry().j.filmed=fb.checked?"yes":"";$("sentRow").hidden=!fb.checked;persist();drawWeek()};
@@ -816,7 +847,7 @@ function drawHist(){
     const bits=[];
     if(n)bits.push(n+" exercises done");if(mo)bits.push(mo+" mobility moves");
     if(e.j.effort)bits.push("effort "+e.j.effort);if(e.j.felt)bits.push("practice "+e.j.felt);
-    if(isMeetDay(k)){const mb=meetBest(e);if(mb!==null)bits.push("meet best "+fmt(mb))}
+    if(isMeetDay(k)){const mb=meetBest(e);if(mb!==null)bits.push("meet best "+fmt(mb));if(placeTxt(e))bits.push(placeTxt(e));if(e.j.finals)bits.push("made finals")}
     else{if(e.j.throw)bits.push("full "+e.j.throw);if(e.j.stand)bits.push("stand "+e.j.stand)}if(e.j.sleep)bits.push(e.j.sleep+" h sleep");
     b.appendChild(el("div",{},bits.join(", ")||"Notes only"));
     if(isMeetDay(k)&&series(e).length)b.appendChild(el("div",{},"Series: "+series(e).join(", ")));
@@ -835,7 +866,8 @@ function dayText(k,out){
   if(e.p&&(e.p.bj||e.p.oh))out.push("Power check: broad jump "+(e.p.bj||"–")+", overhead med ball throw "+(e.p.oh||"–")+(e.p.mb?" ("+e.p.mb+" lb ball)":""));
   if(e.j.filmed)out.push("Filmed: yes"+(e.j.sent?", sent to coach":", not sent to coach yet"));
   Object.keys(e.t).forEach(n=>{const t=e.t[n];if(t&&+t.w>0&&+t.r>0)out.push("Strength check, "+n+": "+t.w+" lb x "+t.r+" (estimated max about "+rnd(e1(+t.w,+t.r),5)+" lb)")});
-  if(mt.length){const sr=series(e),mb=meetBest(e);if(sr.length)out.push("Meet series: "+sr.join(", "));if(mb!==null)out.push("Best meet mark: "+fmt(mb))}
+  if(mt.length){const sr=series(e),mb=meetBest(e);if(sr.length)out.push("Meet series: "+sr.join(", "));if(mb!==null)out.push("Best meet mark: "+fmt(mb));
+    const pl=placeTxt(e),xs=[];if(pl)xs.push("Place: "+pl);if(e.j.finals)xs.push("Made finals");if(e.j.pts)xs.push("Team points: "+e.j.pts);if(xs.length)out.push(xs.join(". ")+".")}
   JF.forEach(l=>{if(mt.length&&["drills","nthrows","focus","concern","throw","stand"].indexOf(l[0])>-1)return;if(e.j[l[0]])out.push((l[0]==="felt"&&mt.length?"Meet felt":l[1])+": "+e.j[l[0]])});
   out.push("")}
 let shareMode="week";
@@ -919,12 +951,49 @@ function drawGloss(){
     box.appendChild(d)})}
 
 function drawProgress(){
+  const FT=v=>{const t=Math.round(v*48)/4,f=Math.floor(t/12),i=t-f*12;return f+"′ "+i+"″"};
+  const FD=v=>{v=Math.abs(v);return Math.round(v*48)/4<12?(Math.round(v*48)/4)+"″":FT(v)};
+  const isFoul=v=>/^\s*(f|foul|x)\s*$/i.test(String(v||""));
+  const mkeys=Object.keys(data).filter(hasData).sort().filter(k=>isMeetDay(k));
+  const meets=mkeys.map(k=>{const e=norm(data[k]),att=["a1","a2","a3","a4","a5","a6"].map(f=>e.j[f]).map(v=>String(v||"").trim()).filter(Boolean);
+    const legal=att.map(ftIn).filter(v=>v!==null),fouls=att.filter(isFoul).length;let best=meetBest(e);
+    return {k,name:meetsOn(k).join("; "),att,legal,fouls,best,place:+e.j.place||null,field:+e.j.field||null,finals:!!e.j.finals,pts:e.j.pts||"",ptxt:placeTxt(e)}}).filter(m=>m.best!==null||m.att.length||m.place);
+  const tiles=$("pTiles");tiles.textContent="";
+  const tile=(lab,val,sub,up)=>{const t=el("div",{"class":"tile"});t.appendChild(el("small",{},lab));t.appendChild(el("b",{},val));if(sub)t.appendChild(el("span",{"class":up?"up":""},sub));tiles.appendChild(t)};
+  const goal=ftIn(sd.goal||"45 ft 11 in"),mb=meets.filter(m=>m.best!==null);
+  const sbest=mb.length?Math.max(...mb.map(m=>m.best)):null,pBest=seasonBest(false);
+  tile("Season best (meet)",sbest===null?"–":FT(sbest),goal!==null&&sbest!==null?(sbest>=goal?"At or above the goal":FD(goal-sbest)+" to goal"):"Meet marks only",sbest!==null&&goal!==null&&sbest>=goal);
+  const last=mb[mb.length-1],prev=mb[mb.length-2];
+  tile("Last meet",last?FT(last.best):"–",last?(prev?(last.best>=prev.best?"+":"−")+FD(last.best-prev.best)+" vs. previous meet":md(parse(last.k))):"No meets yet",!!(last&&prev&&last.best>prev.best));
+  const l3=mb.slice(-3);tile("Average, last 3 meets",l3.length?FT(l3.reduce((a,m)=>a+m.best,0)/l3.length):"–",l3.length?l3.length+" meet"+(l3.length>1?"s":""):"");
+  tile("Change since first meet",mb.length>1?(mb[mb.length-1].best>=mb[0].best?"+":"−")+FD(mb[mb.length-1].best-mb[0].best):"–",mb.length>1?"First: "+FT(mb[0].best):"Needs 2 meets",mb.length>1&&mb[mb.length-1].best>mb[0].best);
+  const ta=meets.reduce((a,m)=>a+m.att.length,0),tf=meets.reduce((a,m)=>a+m.fouls,0);
+  tile("Foul rate",ta?Math.round(tf/ta*100)+"%":"–",ta?tf+" of "+ta+" attempts":"Enter every attempt");
+  tile("Practice best",pBest===null?"–":FT(pBest),"Full throw, doesn’t count for qualifying");
+  const pl=meets.filter(m=>m.place);const bf=pl.length?pl.reduce((a,m)=>m.place<a.place?m:a):null;
+  tile("Best finish",bf?ordn(bf.place):"–",pl.length?"Average place "+(Math.round(pl.reduce((a,m)=>a+m.place,0)/pl.length*10)/10)+(pl.length>1?" over "+pl.length+" meets":""):"Enter place after each meet",!!bf&&bf.place<=3);
+  const fm=meets.filter(m=>m.finals).length;
+  tile("Made finals",meets.length?fm+" of "+meets.length:"–",meets.length?"meets":"Tick Made finals on meet days",meets.length&&fm===meets.length);
+  const box=$("pMeets");box.textContent="";
+  if(!meets.length){$("pMeetTake").textContent="";box.appendChild(el("p",{"class":"pempty"},"After a meet, enter every attempt in the meet series on the Log tab and each meet shows up here."))}
+  else{const allL=meets.flatMap(m=>m.legal);const hi=Math.max(...allL,0),lo=allL.length?Math.min(...allL)-1:0;
+    const cons=meets[meets.length-1];const sp=cons.legal.length>1?Math.max(...cons.legal)-Math.min(...cons.legal):null;
+    $("pMeetTake").textContent=sp!==null?"Last meet: legal throws within "+FD(sp)+" of each other"+(sp<=1?", a consistent series.":"."):"";
+    meets.slice().reverse().forEach((m,ix,arr)=>{const c=el("div",{"class":"mcard"});c.appendChild(el("h4",{},dl(m.k)+(m.best!==null?" · "+FT(m.best):"")+(m.ptxt?" · "+m.ptxt:"")));
+      const pm=meets[meets.indexOf(m)-1];const bits=[m.name];if(m.legal.length)bits.push("avg "+FT(m.legal.reduce((a,v)=>a+v,0)/m.legal.length));if(m.fouls)bits.push(m.fouls+" foul"+(m.fouls>1?"s":""));if(m.finals)bits.push("made finals");if(m.pts)bits.push(m.pts+" team pts");
+      if(pm&&pm.best!==null&&m.best!==null)bits.push((m.best>=pm.best?"+":"−")+FD(m.best-pm.best)+" vs. previous");
+      c.appendChild(el("p",{"class":"meta"},bits.join(" · ")));
+      let bestShown=false;
+      m.att.forEach((v,i)=>{if(i===3)c.appendChild(el("div",{"class":"fline"},"Finals"));const val=ftIn(v),r=el("div",{"class":"att"+(val===null?" foul":"")});r.appendChild(el("span",{"class":"n"},"#"+(i+1)));
+        const bar=el("div",{"class":"bar"});if(val!==null){const b=el("b",{});const isB=!bestShown&&val===m.best;if(isB){b.className="best";bestShown=true}b.style.width=Math.max(4,Math.round((val-lo)/Math.max(hi-lo,.01)*100))+"%";bar.appendChild(b)}
+        r.appendChild(bar);r.appendChild(el("span",{"class":"v"},val!==null?FT(val):isFoul(v)?"Foul":String(v)));c.appendChild(r)});
+      box.appendChild(c)})}
+
   const keys=Object.keys(data).filter(hasData).sort();
   const prac=[],meet=[],glide=[];
   keys.forEach(k=>{const e=norm(data[k]),d=parse(k);
     if(isMeetDay(k)){const v=meetBest(e);if(v!==null)meet.push({x:d,y:v})}
     else{const f=pracBest(e),st=pracBest(e,"stand");if(f!==null)prac.push({x:d,y:f});if(f!==null&&st!==null)glide.push({x:d,y:(f-st)*12})}});
-  const goal=ftIn(sd.goal||"45 ft 11 in");
   const tt=$("pThrowTake"),bm=meet.length?Math.max(...meet.map(p=>p.y)):null,bp=prac.length?Math.max(...prac.map(p=>p.y)):null;
   tt.textContent=!prac.length&&!meet.length?"":bm!==null&&goal!==null?(bm>=goal?"Meet best is at or above the goal mark.":"Meet best "+fmt(bm)+", "+fmt(goal-bm)+" from the goal."):"Practice best "+fmt(bp)+". No meet marks yet.";
   plot($("pThrow"),[{pts:prac,kind:"prac"},{pts:meet,kind:"meet"}],{goal,minPad:.25,steps:[1/12,2/12,3/12,6/12,1,2,5],fmtY:v=>{const t=Math.round(v*12),f=Math.floor(t/12);return f+"′ "+(t-f*12)+"″"},empty:"Log a best full throw on practice days, or a meet series, to see this chart."});

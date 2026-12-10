@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36136094/README.md)
+[README.md](https://github.com/user-attachments/files/36140638/README.md)
 # CCHS Throws
 
 A phone-friendly training tracker for a high school shot putter. Log lifts, throws, meets and recovery in one place, then share a weekly summary with a coach or mentor.
@@ -14,12 +14,14 @@ A phone-friendly training tracker for a high school shot putter. Log lifts, thro
 - **Deloads and phases.** Lighter weeks are scheduled automatically across the build, push and peak phases.
 - **Recovery journal.** Effort, sleep, soreness, one thing that felt good and one thing to fix.
 - **Video reminder.** A "Filmed today" box, with a reminder until the clips are sent to the coach.
-- **Reference tabs.** A glossary with form links, breathing techniques for nerves and intensity, and a how-to guide with prompts for reviewing the log with an AI assistant.
+- **Learn section.** Technique videos for the glide and rotation, a glossary with form links and iPhone filming tips, breathing techniques for nerves and intensity, and a how-to guide with prompts for reviewing the log with an AI assistant.
+- **Progress charts.** Throw metrics, meet-by-meet series with places and finals, glide gap, strength, power and sleep.
+- **Quick logging.** Fold-up sections, tap-to-log sets, 1 to 10 effort buttons, and feet and inches boxes for every distance.
 - **Sharing and backup.** Copy this week's log as plain text, and copy or restore a backup code.
 
 ## Privacy
 
-There's no account, server or database. Everything an athlete logs stays in the browser on their own phone. Nobody else, including whoever hosts the page, can see it. Clearing the browser's data erases the log, so copy a backup from the History tab now and then.
+There's no account, server or database. Everything an athlete logs stays in the browser on their own phone. Nobody else, including whoever hosts the page, can see it. Clearing the browser's data erases the log, so copy a backup now and then (Progress, then History).
 
 ## Using it
 

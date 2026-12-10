@@ -5,6 +5,11 @@
 <title>Throws &amp; Lifts Tracker</title>
 <meta name="claude:search" content="A phone-friendly weekly training tracker for a high school shot putter. Log practice stand and full throws and full meet series, check off each day’s lifts with last week’s weights shown, tick a mobility checklist, and write a short journal entry with effort, best throw, sleep and notes. A weekly summary can be copied as text for a coach or parent, with backup and restore. Includes a season tab with Massachusetts indoor track state qualifying dates and a goal mark, progress charts for throws, glide gap, strength, power and sleep, technique videos for the glide and rotation, a breathing reference, and a how-to page with prompts for reviewing the log with an AI chat app, in red and navy. A personal tool, not a school-endorsed program.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="icon" href="logo.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Raider Throws">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 /* VOICE: team training diary, plain and encouraging
@@ -17,7 +22,7 @@
 :root[data-theme="dark"]{--bg:#0c1426;--surface:#152038;--ink:#eef0f6;--mute:#9aa6c2;--line:#2a3757;--accent:#cf2a42;--mark:#e0475c;--soft:#1c2a47;--bar:#8fa3d6;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-main{max-width:560px;margin:0 auto;padding:16px 14px 48px}
+main{max-width:560px;margin:0 auto;padding:16px 14px calc(96px + env(safe-area-inset-bottom,0px))}
 h1,h2{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:0;letter-spacing:.01em}
 h1{font-size:32px;line-height:1.05}
 h2{font-size:22px;margin:22px 0 8px}
@@ -44,21 +49,24 @@ input[type=text],input[type=number],input[type=date],textarea{width:100%;font:16
 .top .plan{margin:0;white-space:nowrap}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{width:56px;height:auto;flex:none;background:#fff;border-radius:12px;padding:4px;box-shadow:0 0 0 2px var(--mark)}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 4px}
-.tabs button{min-height:44px;padding:6px 1px;border:1px solid var(--line);background:var(--surface);border-radius:8px;font:600 15px Barlow,sans-serif}
-.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tr{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.todayb{min-height:36px;padding:0 14px;border:1px solid var(--accent);border-radius:18px;background:var(--surface);color:var(--accent);font:600 14px Barlow,sans-serif}
+.subnav{display:flex;gap:6px;margin:12px 0 0;overflow-x:auto;scrollbar-width:none}
+.subnav button{flex:1 1 auto;min-height:40px;padding:0 10px;border:1px solid var(--line);background:var(--surface);border-radius:20px;font:600 14px Barlow,sans-serif;white-space:nowrap}
+.subnav button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);padding:0 max(env(safe-area-inset-left,0px),4px) env(safe-area-inset-bottom,0px);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.bnav button{border:0;background:none;color:var(--mute);min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 12px Barlow,sans-serif;position:relative}
+.bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bnav button[aria-current="page"]{color:var(--mark)}
+.bnav button[aria-current="page"]::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--mark)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-150%);z-index:30;background:var(--accent);color:var(--accent-ink);padding:8px 16px;border-radius:20px;font:600 14px Barlow,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .2s,opacity .2s;opacity:0;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast.err{background:var(--mark)}
 </style>
-<div class="top"><div class="brand"><img src="logo.png" alt="CCHS logo" width="52" height="53"><h1>Raider Throws</h1></div><p id="range" class="plan"></p></div>
-<div class="tabs" role="tablist">
-  <button role="tab" id="t-log" aria-selected="true">Log</button>
-  <button role="tab" id="t-hist" aria-selected="false">History</button>
-  <button role="tab" id="t-season" aria-selected="false">Season</button>
-  <button role="tab" id="t-prog" aria-selected="false">Progress</button>
-  <button role="tab" id="t-tech" aria-selected="false">Technique</button>
-  <button role="tab" id="t-gloss" aria-selected="false">Glossary</button>
-  <button role="tab" id="t-breath" aria-selected="false">Breathe</button>
-  <button role="tab" id="t-howto" aria-selected="false">How to use</button>
-</div>
+<div class="top"><div class="brand"><img src="logo.png" alt="CCHS logo" width="52" height="53"><h1>Raider Throws</h1></div><div class="tr"><button type="button" id="todayBtn" class="todayb" hidden>Today</button><p id="range" class="plan"></p></div></div>
+<div class="subnav" id="subnav" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 
 <section id="logView">
 <style>
@@ -78,6 +86,28 @@ input[type=text],input[type=number],input[type=date],textarea{width:100%;font:16
 input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent);flex:none}
 .ex input[type=text]{margin-top:8px}
 .ex.done{border-color:var(--accent)}
+.dist{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dist input[type=number]{width:4.6em;text-align:center}
+.dist .u{font-size:15px;color:var(--mute);margin-right:4px}
+.dist .fb{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 15px Barlow,sans-serif;margin-left:auto}
+.dist .fb[aria-pressed="true"]{background:var(--mark);border-color:var(--mark);color:#fff}
+.dist.isfoul input[type=number]{opacity:.4}
+.dwarn{flex-basis:100%;font-size:13px;color:var(--mark);min-height:0}
+.vbtn{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:10px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font:600 16px Barlow,sans-serif;text-decoration:none}
+.vchg{min-height:44px;padding:0 14px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 14px Barlow,sans-serif}
+.vrow{display:flex;gap:8px;align-items:center}.vrow input{flex:1}.vrow .vchg{margin-top:0}
+.pgoal{background:var(--soft);border-radius:10px;padding:10px 12px;margin:4px 0 12px}
+.pgoal label{font-weight:600;display:block;margin-bottom:4px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+#pdoneWrap{margin-top:10px}
+#pdoneWrap .lbl{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+.pdone{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pdone button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 15px Barlow,sans-serif}
+.pdone button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.enj{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.enj b{font-size:16px}
+.enj .scale{margin:8px 0}
+.enjflag{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--soft);font-size:14px}
 .filmnote{margin:8px 0 0;padding:8px 12px;border-left:4px solid var(--mark);background:var(--soft);border-radius:0 10px 10px 0;font-size:15px}
 .dtime{margin:6px 0 2px;font-weight:600;font-size:15px}
 .dtime span{display:block;font-weight:400;font-size:13px;color:var(--mute)}
@@ -94,41 +124,85 @@ summary{padding:11px 0;font-weight:600;cursor:pointer}
 .chk{display:flex;gap:10px;align-items:center;padding:6px 0}
 .chk input{width:22px;height:22px}
 .chk small{color:var(--mute)}
+details.sec{padding:0 12px;margin:10px 0}
+details.sec>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 0;list-style:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-4px 4px 0 auto;flex:none;transition:transform .15s}
+details.sec[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+details.sec>summary .st{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:21px;font-weight:700}
+details.sec>summary .sm{font-size:14px;font-weight:500;color:var(--mute);margin-left:auto;text-align:right}
+details.sec>summary .sm.ok{color:var(--ink);font-weight:600}
+details.sec>summary .sm.ok::before{content:"✓ ";color:var(--mark)}
+#mobSum,#warmSum{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:19px;font-weight:700}
+.scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.scale button{min-height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 16px Barlow,sans-serif}
+.scale button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:48px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 22px Barlow,sans-serif}
+.stepper output{min-width:5.5em;text-align:center;font:600 18px Barlow,sans-serif}
+.win{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--soft)}
+.win .wh{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--mute)}
+.win .wh b{color:var(--ink);font-size:16px;white-space:nowrap}
+.wtrack{position:relative;height:10px;border-radius:5px;background:var(--line);margin:8px 0 4px}
+.wband{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--bar)}
+.wmark{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.win.over .wmark{background:var(--mark)}
+.wmsg{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.win.over .wmsg{color:var(--mark);font-weight:600}
+.win.in .wmsg{color:var(--ink)}
+.wt{display:flex;align-items:center;gap:8px;margin-top:8px}
+.wt input{width:6.5em;text-align:center;font-weight:600}
+.wt span{font-size:15px;color:var(--mute)}
+.sets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.sets span{font-size:13px;color:var(--mute);margin-right:2px}
+.sets button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--mute);font:600 15px Barlow,sans-serif;padding:0}
+.sets button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 @media (prefers-reduced-motion:no-preference){.ex{transition:border-color .15s}}
 </style>
   <div class="week" id="week"></div>
   <div class="wkbar" id="wkbar"></div>
   <p class="filmnote" id="filmNote" hidden></p>
+  <div class="enj" id="enjBox" hidden>
+    <b>How much did you enjoy training this week?</b>
+    <p class="hint">1 not at all, 10 loved it. One tap, once a week.</p>
+    <div class="scale" id="enjScale"></div>
+    <input id="enjNote" type="text" placeholder="Optional: what made it fun or not?" aria-label="What made training fun or not this week">
+    <p class="enjflag" id="enjFlag" hidden></p>
+  </div>
   <h2 id="dayTitle"></h2>
   <p class="plan" id="dayNote"></p>
+  <details class="sec" id="secLift"><summary><span class="st">Workout</span><span class="sm" id="smLift"></span></summary>
   <p class="dtime" id="dayTime"></p>
-  <div id="lifts"></div>
-  <details id="mob"><summary id="mobSum">Mobility checklist</summary><div id="mobBody"></div></details>
-  <details id="warm"><summary id="warmSum">Meet warm-up</summary>
+  <div id="lifts"></div></details>
+  <details class="sec" id="mob"><summary id="mobSum">Mobility checklist</summary><div id="mobBody"></div></details>
+  <details class="sec" id="warm"><summary id="warmSum">Meet warm-up</summary>
     <p class="plan">A starting point. Ask the coach to adjust it. At MIAA championships, warm up away from the infield and bring your own shot, which gets inspected.</p>
     <div id="warmBody"></div></details>
-  <div id="practiceBox">
-  <h2>Practice</h2>
+  <details class="sec" id="practiceBox"><summary><span class="st">Practice</span><span class="sm" id="smPrac"></span></summary>
   <div class="field"><label for="drills">Drills done at practice</label><textarea id="drills" rows="3" placeholder="e.g. stand throws, glide drill, power position, 3 x 5 each"></textarea></div>
-  <div class="grid">
-    <div><label for="throw">Best full throw</label><input id="throw" type="text" placeholder="e.g. 41 ft 6 in"></div>
-    <div><label for="stand">Best stand throw</label><input id="stand" type="text" placeholder="e.g. 36 ft 2 in"></div>
-    <div><label for="nthrows">Throws taken</label><input id="nthrows" type="number" min="0" inputmode="numeric"></div>
-  </div>
+  <div class="field"><label for="throw">Best full throw</label><input id="throw" type="text" data-dist></div>
+  <div class="field"><label for="stand">Best stand throw</label><input id="stand" type="text" data-dist></div>
+  <div class="grid"><div><label for="nthrows">Throws taken</label><input id="nthrows" type="number" min="0" inputmode="numeric"></div></div>
   <div class="saved" id="glideGap"></div>
   <div class="field"><label for="focus">Technique focus (coach’s cue)</label><textarea id="focus" rows="2" placeholder="e.g. stay tall in the glide, block with the left side"></textarea></div>
   <div class="field"><label for="concern">Areas of concern</label><textarea id="concern" rows="2" placeholder="e.g. balance at the back of the circle, sore right elbow"></textarea></div>
+  </details>
+  <details class="sec" id="meetBox" hidden><summary><span class="st">Meet series</span><span class="sm" id="smMeet"></span></summary>
+  <div class="pgoal">
+    <label for="pgoal">Process goal for this meet</label>
+    <input id="pgoal" type="text" placeholder="One thing you control, e.g. stay tall in the glide">
+    <p class="hint">Pick it before warm-up. It’s about how you throw, not how far.</p>
+    <div id="pdoneWrap"><span class="lbl">After the meet: did you do it?</span><div class="pdone" id="pdone" role="group" aria-label="Did you hit your process goal">
+      <button type="button" data-v="yes">Yes</button><button type="button" data-v="partly">Partly</button><button type="button" data-v="no">Not yet</button></div></div>
   </div>
-  <div id="meetBox" hidden>
-  <h2>Meet series</h2>
-  <p class="plan">Enter every attempt, like 40 ft 2 in, or F for a foul. Only marks from MIAA-sanctioned meets count toward qualifying.</p>
-  <div class="grid">
-    <div><label for="a1">Attempt 1</label><input id="a1" type="text"></div>
-    <div><label for="a2">Attempt 2</label><input id="a2" type="text"></div>
-    <div><label for="a3">Attempt 3</label><input id="a3" type="text"></div>
-    <div><label for="a4">Attempt 4 (finals)</label><input id="a4" type="text"></div>
-    <div><label for="a5">Attempt 5 (finals)</label><input id="a5" type="text"></div>
-    <div><label for="a6">Attempt 6 (finals)</label><input id="a6" type="text"></div>
+  <p class="plan">Enter feet and inches for every attempt, or tap Foul. Only marks from MIAA-sanctioned meets count toward qualifying.</p>
+  <div>
+    <div class="field"><label for="a1">Attempt 1</label><input id="a1" type="text" data-dist data-foul></div>
+    <div class="field"><label for="a2">Attempt 2</label><input id="a2" type="text" data-dist data-foul></div>
+    <div class="field"><label for="a3">Attempt 3</label><input id="a3" type="text" data-dist data-foul></div>
+    <div class="field"><label for="a4">Attempt 4 (finals)</label><input id="a4" type="text" data-dist data-foul></div>
+    <div class="field"><label for="a5">Attempt 5 (finals)</label><input id="a5" type="text" data-dist data-foul></div>
+    <div class="field"><label for="a6">Attempt 6 (finals)</label><input id="a6" type="text" data-dist data-foul></div>
   </div>
   <p class="dtime" id="meetBest"></p>
   <div class="grid">
@@ -137,19 +211,19 @@ summary{padding:11px 0;font-weight:600;cursor:pointer}
     <div><label for="pts">Team points scored</label><input id="pts" type="number" min="0" step="0.5" inputmode="decimal" placeholder="e.g. 3"></div>
   </div>
   <label class="chk"><input type="checkbox" id="finals"><span>Made finals <small>Got the extra throws (attempts 4 to 6)</small></span></label>
-  </div>
+  </details>
   <div class="ex" id="filmBox"><div class="row"><input type="checkbox" id="filmed"><label for="filmed">Filmed today<small>Throws on video, at practice or a meet. Filming tips are in the Glossary.</small></label></div>
-    <div class="row" id="sentRow" hidden><input type="checkbox" id="sent"><label for="sent">Sent the video to the coach<small>Share clips before the next practice so the coach can give you a cue</small></label></div></div>
-  <h2>Journal</h2>
-  <div class="grid">
-    <div><label for="effort">Lift effort (1–10)</label><input id="effort" type="number" min="1" max="10" inputmode="numeric"></div>
-    <div><label for="felt" id="feltLab">Practice felt (1–10)</label><input id="felt" type="number" min="1" max="10" inputmode="numeric"></div>
-    <div><label for="sleep">Sleep (hours)</label><input id="sleep" type="number" step="0.5" min="0" max="14" inputmode="decimal"></div>
-  </div>
+    <div class="row" id="sentRow" hidden><input type="checkbox" id="sent"><label for="sent">Sent the video to the coach<small>Share clips before the next practice so the coach can give you a cue</small></label></div>
+    <div id="vidLinkBox"></div></div>
+  <details class="sec" id="secJour"><summary><span class="st">Journal</span><span class="sm" id="smJour"></span></summary>
+  <div class="field"><label id="effLab">Lift effort (1 easy, 10 all-out)</label><input id="effort" type="number" data-scale aria-labelledby="effLab"></div>
+  <div class="field"><label id="feltLab">Practice felt (1 rough, 10 great)</label><input id="felt" type="number" data-scale aria-labelledby="feltLab"></div>
+  <div class="field"><label id="sleepLab">Sleep last night</label><input id="sleep" type="number" data-step aria-labelledby="sleepLab"></div>
   <div class="field"><label for="sore">Soreness</label><input id="sore" type="text" placeholder="e.g. legs a bit heavy, shoulder fine"></div>
   <div class="field"><label for="good">One thing that felt good</label><textarea id="good" rows="2"></textarea></div>
   <div class="field"><label for="fix">One thing to fix</label><textarea id="fix" rows="2"></textarea></div>
   <p class="plan">Sharp or joint pain, dizziness, or an injury that hangs around: stop and tell the athletic trainer or a doctor.</p>
+  </details>
   <div class="saved" id="saved" aria-live="polite"></div>
 </section>
 
@@ -195,13 +269,13 @@ summary{padding:11px 0;font-weight:600;cursor:pointer}
   <h2>State qualifying goal</h2>
   <p class="plan">Last year’s Division 1 automatic mark for boys shot put was 45 ft 11 in. This year’s list isn’t posted yet, so check miaa.net. Fields fill to 24 throwers even when fewer hit the mark, so a mark a little under can still get in.</p>
   <div class="grid">
-    <div><label for="goal">Goal mark</label><input id="goal" type="text"></div>
+    <div style="grid-column:1/-1"><label for="goal">Goal mark</label><input id="goal" type="text" data-dist></div>
     <div><label for="bestNow">Best meet mark</label><input id="bestNow" type="text" readonly></div>
     <div><label for="bestPrac">Best practice throw</label><input id="bestPrac" type="text" readonly></div>
   </div>
   <div class="saved" id="gap"></div>
   <h2>Strength checks</h2>
-  <p class="plan">Once a month (weeks of Dec 14, Jan 4 and Feb 1) he works up to a best set on cleans, front squats and bench, stopping short of failure. The tracker estimates his max from that set and sets the next few weeks’ working weights. No true one-rep max testing.</p>
+  <p class="plan">Once a month he works up to a best set, stopping short of failure, on his normal lift day: cleans and front squats on Monday (Dec 14, Jan 4, Feb 1) and bench on Wednesday (Dec 16, Jan 6, Feb 3). If a meet marked Big and In falls within 10 days of a check, the check moves a week later or is skipped, so the schedule adjusts for varsity or JV meets. The current schedule is listed below. The tracker estimates his max from that set and sets the next few weeks’ working weights. No true one-rep max testing.</p>
   <div id="checks"></div>
   <h2>Power checks</h2>
   <p class="plan">Same weeks as the strength checks, on a jump day: best standing broad jump and best backward overhead med ball throw. These show explosive gains the lifts can miss.</p>
@@ -291,21 +365,23 @@ summary{padding:11px 0;font-weight:600;cursor:pointer}
   <p class="warn"><b>Not a school-endorsed program.</b> This tracker is a personal tool, not an official CCHS or MIAA program. Check plan changes with your coach.</p>
   <div class="br"><ol class="steps">
     <li><b>Open it on the same phone and browser every time.</b> Your entries are saved only there. Bookmark the page or add it to your home screen.</li>
-    <li><b>Every day, on the Log tab:</b> tick off each exercise and type your weights, like “95 x 3, 3, 3.” “Last time” shows what you did the week before. Tap Use to copy it.</li>
+    <li><b>Every day, on the Today tab:</b> tap the numbered set circles as you finish each set (the exercise ticks itself when they’re all done) and type the weight in pounds in the lb box (bar weight for barbell lifts, one dumbbell or kettlebell for the others). “Last time” and “Target” show what to use; tap Use to fill it in. Sections fold up: tap a heading to open it.</li>
     <li><b>Log your throws.</b> On practice days, enter your best full throw and best stand throw; the tracker shows how much the glide adds. On meet days, enter every attempt (F for a foul). Only meet marks count toward the goal on the Season tab.</li>
     <li><b>Fill in the journal</b> after practice: effort, how practice felt, sleep, soreness, one good thing and one thing to fix. It saves as you type.</li>
-    <li><b>Filmed today:</b> tick it whenever your throws are on video. A reminder stays on the Log tab until you tick “Sent” for that day, so the coach always sees the clips.</li>
-    <li><b>Monthly checks</b> (weeks of Dec 14, Jan 4 and Feb 1): a strength check box appears on cleans, front squats and bench, and a power check box on broad jumps. Fill them in and the tracker sets your working weights and tracks your power.</li>
+    <li><b>Filmed today:</b> tick it whenever your throws are on video. A reminder stays on the Today tab until you tick “Sent” for that day, so the coach always sees the clips.</li>
+    <li><b>Monthly checks:</b> a strength check box appears on cleans and front squats on Mondays and on bench on Wednesdays, starting Dec 14 and Dec 16. A power check box appears on broad jumps that Tuesday or Thursday. Checks skip themselves near big meets; the Season tab shows the current schedule. Fill them in and the tracker sets your working weights and tracks your power.</li>
+    <li><b>Meet days:</b> before warm-up, write one process goal you control (like “stay tall in the glide”). After the meet, tap whether you did it.</li>
+    <li><b>Friday to Sunday:</b> rate how much you enjoyed training that week, 1 to 10. It takes one tap.</li>
     <li><b>Deload weeks</b> (Dec 28 and Jan 25) are marked automatically: lift about 20% lighter. Tap “Use 80%” to fill in the lighter weight.</li>
     <li><b>Tuesdays and Thursdays:</b> open the mobility checklist, then do the jumps and grip work at home.</li>
     <li><b>Meets:</b> add each one on the Season tab and tick Big for championship meets. The days before lighten automatically.</li>
-    <li><b>Sunday:</b> on History, choose This week, tap Copy log and send it to whoever reviews your training.</li>
-    <li><b>Once a month:</b> on History, tap Copy backup code and paste it into Notes.</li>
+    <li><b>Sunday:</b> in Progress, open History, choose This week, tap Copy log and send it to whoever reviews your training.</li>
+    <li><b>Once a month:</b> in Progress, open History, tap Copy backup code and paste it into Notes.</li>
   </ol>
   <p class="use">On the week strip, a dot means you logged something, a red bar marks a meet, and today’s date is underlined in red.</p></div>
 
   <h2>Using AI with your log</h2>
-  <p class="plan">An AI chat app can spot patterns in your log that are easy to miss. Copy your log from History, paste it into the chat with one of the prompts below, and bring what you learn to your coach.</p>
+  <p class="plan">An AI chat app can spot patterns in your log that are easy to miss. Copy your log from Progress, then History, paste it into the chat with one of the prompts below, and bring what you learn to your coach.</p>
   <p class="warn"><b>Check the age rules first.</b> Claude is for people 18 and older. ChatGPT allows ages 13 to 17 with a parent’s permission. If you’re under 18, use an app your parent has approved, or send your weekly log to the adult who reviews it with you and go through the answers together.</p>
 
   <h2>Ground rules</h2>
@@ -380,7 +456,7 @@ Based on the log, is my progress on track? What two or three things in training 
 .brow{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14px;padding:3px 0}
 .brow .bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
 .brow .bar b{display:block;height:100%;border-radius:6px;background:var(--bar)}
-.brow .bar b.low{background:var(--mark)}
+.brow .bar b.low{background:var(--mute)}
 .brow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .brow .d{color:var(--mute)}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
@@ -403,11 +479,22 @@ Based on the log, is my progress on track? What two or three things in training 
 .fline{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--mute);margin:4px 0 2px}
 .fline::after{content:"";flex:1;border-top:1px dashed var(--line)}
 .att.foul .v{color:var(--mute)}
+.ph{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:19px;margin:14px 0 0}
+.prrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.prrow:first-child{border-top:0}
+.prrow b{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.prrow small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.newpr{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;background:var(--mark);color:#fff;font-size:12px;font-weight:700;vertical-align:1px}
+.prnote{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:12px;background:var(--mark);color:#fff;font-size:14px;font-weight:700}
 .pempty{color:var(--mute);font-size:14px;margin:4px 0}
 .chg{font-size:13px;color:var(--mute)}
 </style>
   <h2>Progress</h2>
   <p class="plan">Everything logged so far, in one place. Charts fill in as the season goes.</p>
+  <h3 class="ph">Habits you control</h3>
+  <div class="tiles" id="pHabits"></div>
+  <div class="pcard"><h3>Personal bests</h3><div id="pPR"></div></div>
+  <h3 class="ph">Throws</h3>
   <div class="tiles" id="pTiles"></div>
   <div class="pcard"><h3>Throws</h3><p class="take" id="pThrowTake"></p><div class="chart" id="pThrow"></div>
     <div class="legend"><span><i style="border-radius:50%;border:2px solid var(--mute)"></i>Practice best (full throw)</span><span><i style="background:var(--mark);transform:rotate(45deg)"></i>Meet best</span><span><i style="height:0;border-top:2px dashed var(--ink);width:14px"></i>Goal</span></div></div>
@@ -416,6 +503,7 @@ Based on the log, is my progress on track? What two or three things in training 
     <div class="legend"><span>How much farther the full throw goes than the stand throw, on days both were logged.</span></div></div>
   <div class="pcard"><h3>Strength checks</h3><div id="pStr"></div></div>
   <div class="pcard"><h3>Power checks</h3><div id="pPow"></div></div>
+  <div class="pcard"><h3>Enjoyment by week</h3><p class="take" id="pEnjTake"></p><div id="pEnj"></div></div>
   <div class="pcard"><h3>Sleep by week</h3><p class="take" id="pSleepTake"></p><div id="pSleep"></div></div>
 </section>
 
@@ -480,6 +568,12 @@ Based on the log, is my progress on track? What two or three things in training 
 </style>
 <footer class="disc" role="contentinfo"><b>Not a school program.</b> This is a personal training tracker. It is not created, endorsed, sponsored or supervised by CCHS, its athletic department, its coaching staff or the MIAA, and the logo is shown for team spirit only. Training here is optional and done at your own risk. Your coach’s instructions come first, and any pain or injury should go to the athletic trainer or a doctor.</footer>
 </main>
+<nav class="bnav" aria-label="Main">
+  <button type="button" id="n-log" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4M8.5 14.5l2.3 2.3 4.7-4.7"/></svg>Today</button>
+  <button type="button" id="n-prog"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
+  <button type="button" id="n-season"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Season</button>
+  <button type="button" id="n-learn"><svg viewBox="0 0 24 24"><path d="M3 5.5c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z"/><path d="M12 6v13.5"/></svg>Learn</button>
+</nav>
 
 <script>
 {
@@ -584,8 +678,8 @@ const GLOSS=[
 ["Filming throws with an iPhone","Normal video settings","For regular-speed clips, choose 4K at 60 fps under Settings, then Camera, then Record Video. 60 fps makes pausing on a single position much sharper than 30.",""],
 ["Filming throws with an iPhone","Clean the lens","Wipe the lens on a shirt before filming. A smudged lens makes indoor footage hazy.",""],
 ["Filming throws with an iPhone","One throw per clip","Start recording just before he steps into the circle and stop after the shot lands. Short clips are easier to review and send.",""],
-["Filming throws with an iPhone","Reviewing a clip","In Photos, tap the clip, then drag slowly along the frame strip at the bottom to step through it. Pause on the power position and the release and compare them with a past clip or a Technique tab video.",""],
-["Filming throws with an iPhone","Label and share","Note the date, throw number and distance in the journal, tick Filmed today, then send the clip to the coach by text or AirDrop. For many clips, share an iCloud link instead so the video quality stays high.",""],
+["Filming throws with an iPhone","Reviewing a clip","In Photos, tap the clip, then drag slowly along the frame strip at the bottom to step through it. Pause on the power position and the release and compare them with a past clip or a Technique video in Learn.",""],
+["Filming throws with an iPhone","Label and share","Note the date, throw number and distance in the journal, tick Filmed today, then upload it to the shared video folder (button under Filmed today) or send it to the coach by text or AirDrop. Uploading to the folder keeps full video quality.",""],
 ["Filming throws with an iPhone","At meets","Film from the stands or wherever spectators are allowed, never inside the throwing area, and don’t use flash. Ask before filming other athletes, and follow any meet rules on recording.",""]];
 const KEYD=[["2027-02-07","Divisional entries due on Athletic.net, 8 PM"],["2027-02-08","Preliminary lists posted, 3 PM"],["2027-02-09","Final divisional lists posted, noon"],["2027-02-15","Meet of Champions entries due, 8 PM"],["2027-02-17","Meet of Champions final lists, 5 PM"],["2027-02-27","New England Championship, 10:30 AM (top 6 from Meet of Champions)"]];
 const SCHED=[["2026-12-22","Boys varsity vs. Chelmsford, Reggie Lewis Track Center, 5:00 PM"],
@@ -606,18 +700,22 @@ const $=i=>document.getElementById(i);
 function el(tag,attrs,text){const n=document.createElement(tag);for(const a in attrs)n.setAttribute(a,attrs[a]);if(text!=null)n.textContent=text;return n}
 function getLS(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function setLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
-let data=getLS("tt:data",{}),sd=getLS("tt:season",{});
-function persist(){const ok=setLS("tt:data",data);$("saved").textContent=ok?"Saved on this phone":"This browser isn’t saving. Copy a backup from History before closing."}
+function cleanData(d){const o={};if(!d||typeof d!=="object"||Array.isArray(d))return o;Object.keys(d).forEach(k=>{const v=d[k];if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!v||typeof v!=="object"||Array.isArray(v))return;
+  ["done","w","j","t","p","n"].forEach(f=>{if(v[f]!=null&&(typeof v[f]!=="object"||Array.isArray(v[f])))delete v[f]});o[k]=v});return o}
+function cleanSeason(x){return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}
+let data=cleanData(getLS("tt:data",{})),sd=cleanSeason(getLS("tt:season",{}));
+let tT;function toast(m,err){const t=$("toast");t.textContent=m;t.className="toast show"+(err?" err":"");clearTimeout(tT);tT=setTimeout(()=>{t.className="toast"+(err?" err":"")},err?6000:1100)}
+function persist(){const ok=setLS("tt:data",data);if(ok)toast("Saved");else{toast("Not saving. Copy a backup from Progress, then History.",true);$("saved").textContent="This browser isn’t saving. Copy a backup from Progress, then History, before closing."}try{updSums()}catch(x){}}
 function ssave(){setLS("tt:season",sd)}
 
 function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function parse(k){const p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
 function monday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
 function md(d){return (d.getMonth()+1)+"/"+d.getDate()}
-const today=new Date();let sel=new Date(today.getFullYear(),today.getMonth(),today.getDate()),wk=monday(sel);
-function norm(e){e.done=e.done||{};e.w=e.w||{};e.j=e.j||{};e.t=e.t||{};e.p=e.p||{};return e}
+let today=new Date();let sel=new Date(today.getFullYear(),today.getMonth(),today.getDate()),wk=monday(sel);
+function norm(e){e.done=e.done||{};e.w=e.w||{};e.j=e.j||{};e.t=e.t||{};e.p=e.p||{};e.n=e.n||{};return e}
 function entry(){const k=key(sel);if(!data[k])data[k]={done:{},w:{},j:{}};return norm(data[k])}
-function hasData(k){const e=data[k];if(!e)return false;norm(e);return [e.done,e.j,e.w].some(o=>Object.keys(o).some(a=>o[a]))||Object.keys(e.t).some(a=>e.t[a]&&+e.t[a].w>0)||!!(e.p.bj||e.p.oh)}
+function hasData(k){const e=data[k];if(!e)return false;norm(e);return [e.done,e.j,e.w].some(o=>Object.keys(o).some(a=>o[a]))||Object.keys(e.t).some(a=>e.t[a]&&+e.t[a].w>0)||!!(e.p.bj||e.p.oh)||Object.keys(e.n).some(a=>e.n[a]>0)}
 function isOn(m){const o=sd.on||{},k=m[0]+"|"+m[1];return k in o?!!o[k]:m[3]!==false}
 function meetsOn(k){return SCHED.concat(sd.meets||[]).filter(m=>m[0]===k&&isOn(m)).map(m=>m[1])}
 function isBig(m){const b=sd.big||{},k=m[0]+"|"+m[1];return k in b?!!b[k]:m[2]===true}
@@ -645,10 +743,18 @@ const TL={"Cleans":{pct:.72,step:5,reps:3,sets:8,how:"Work up to your best tripl
 function rnd(v,st){return Math.round(v/st)*st}
 function e1(w,r){return w*(1+r/30)}
 function testsFor(n){return Object.keys(data).sort().map(k=>{const e=data[k],t=e&&e.t&&e.t[n];if(!t||!(+t.w>0)||!(+t.r>0))return null;return {k,w:+t.w,r:+t.r,e:e1(+t.w,+t.r)}}).filter(Boolean)}
+function checkDay(n){return n==="Bench press"?3:1}
+function bigNear(d){for(let i=1;i<=10;i++){const x=new Date(d);x.setDate(x.getDate()+i);const b=bigOn(key(x));if(b.length)return {d:x,n:b[0]}}return null}
+function conflict(d){const b=bigNear(d);if(b)return {d:b.d,why:"big meet"};const t=new Date(d);t.setDate(t.getDate()+1);if(meetsOn(key(d)).length)return {d:new Date(d),why:"meet"};if(meetsOn(key(t)).length)return {d:t,why:"meet"};return null}
+function checkDates(n){return TESTW.map(w=>{const d=parse(w);d.setDate(d.getDate()+checkDay(n)-1);const f=new Date(d);f.setDate(f.getDate()+7);
+  const c1=conflict(d);if(!c1)return {w,d,skip:null,moved:false};
+  if(key(f)<PEAK&&!conflict(f))return {w,d:f,skip:null,moved:true};return {w,d,skip:c1,moved:false}})}
+function nextCheck(n){const tk=key(today);for(const c of checkDates(n)){if(!c.skip&&key(c.d)>=tk)return c.d}return null}
+function ckTxt(n){const d=nextCheck(n);return d?FULL[d.getDay()].slice(0,3)+" "+md(d):"the next check week"}
 function winStart(d){const m=key(monday(d));return TESTW.find(t=>{const n=parse(t);n.setDate(n.getDate()+7);return m===t||m===key(n)})||null}
-function testDue(n,d){const ws=winStart(d);if(!ws)return false;return !testsFor(n).some(t=>t.k!==key(d)&&winStart(parse(t.k))===ws)}
+function testDue(n,d){const ws=winStart(d);if(!ws||conflict(d)||(key(monday(d))!==ws&&key(d)>=PEAK))return false;return !testsFor(n).some(t=>t.k!==key(d)&&winStart(parse(t.k))===ws)}
 function powersAll(){return Object.keys(data).sort().map(k=>{const e=data[k],pw=e&&e.p;if(!pw||!(pw.bj||pw.oh))return null;return {k,bj:ftIn(pw.bj),oh:ftIn(pw.oh),bjs:pw.bj||"",ohs:pw.oh||"",mb:pw.mb||""}}).filter(Boolean)}
-function powerDue(d){const ws=winStart(d);if(!ws)return false;return !powersAll().some(t=>t.k!==key(d)&&winStart(parse(t.k))===ws)}
+function powerDue(d){const ws=winStart(d);if(!ws||conflict(d)||(key(monday(d))!==ws&&key(d)>=PEAK))return false;return !powersAll().some(t=>t.k!==key(d)&&winStart(parse(t.k))===ws)}
 function chg(a,b){if(a===null||b===null)return "";const df=a-b;return df===0?" (same as last check)":df>0?" (+"+fmt(df)+" since last check)":" (−"+fmt(-df)+" since last check)"}
 function target(n,d){const L=TL[n];if(!L)return null;const k=key(d),ts=testsFor(n).filter(t=>t.k<=k);if(!ts.length)return null;
   const t=ts[ts.length-1],pv=ts.length>1?ts[ts.length-2]:null,drop=pv&&t.e<pv.e*.95;
@@ -658,6 +764,18 @@ function target(n,d){const L=TL[n];if(!L)return null;const k=key(d),ts=testsFor(
   wks=Math.min(wks,3);
   let w=base+wks*L.step;const dl=isDeload(d);if(dl)w=rnd(w*.8,5);
   return {w,base,wks,dl,t,drop,est:rnd(t.e,5),L}}
+const LBH={"Cleans":"bar","Front squats":"bar","Bench press":"bar","Incline bench":"bar","Dumbbell rows":"each dumbbell","Dumbbell shoulder press":"each dumbbell","Chest-supported rows":"each dumbbell","KB swings":"kettlebell","KB cleans":"kettlebell","KB presses":"kettlebell","Goblet squats":"dumbbell or kettlebell","Lunges":"each hand, 0 if bodyweight","Med ball rotational throws":"ball","Med ball overhead throws":"ball"};
+const NOTEH={"Pull-ups (or rows if no bar)":"Reps, e.g. 8, 7, 6","Face pulls":"Band or cable setting, e.g. green band"};
+function winFor(n,id,p){const r5=v=>Math.round(v/5)*5,st=/Bench|Incline/.test(n)?2.5:5,T=TL[n]?target(n,sel):null;
+  if(T){if(T.dl)return {lo:r5(T.w*.95),hi:T.w,why:"Deload week: about 80% of your working weight. Keep it light and fast."};
+    if(p.light)return {lo:r5(T.w*.85),hi:T.w,why:"Light day before a meet: stay at or under your working weight."};
+    return {lo:T.w,hi:T.w+st,why:"From your strength check. Start at the low end; go to the top only if every rep is clean."}}
+  const lw=lastWeights(id,n),v=lw?lbNum(lw[1]):null;if(v===null||v<=0)return null;
+  if(p.deload)return {lo:r5(v*.75),hi:r5(v*.8),why:"Deload week: about 75 to 80% of your last full week."};
+  if(p.light)return {lo:r5(v*.8),hi:v,why:"Light day before a meet: at or a bit under last time."};
+  return {lo:v,hi:v+(/^KB/.test(n)?0:st),why:/^KB/.test(n)?"Same bell as last time; go up a size only when every set feels easy.":"Repeat last time, or add "+st+" lb if every set was clean last time."}}
+function lbNum(v){const m=String(v||"").match(/^\s*(\d+(?:\.\d+)?)/);return m?+m[1]:null}
+function wTxt(n,v){if(!v)return "";return LBH[n]&&/^\s*\d+(\.\d+)?\s*$/.test(v)?v+" lb ("+LBH[n]+")":v}
 function halfSets(s){return s.replace(/^(\d+) x (\S+)/,(m,n,r)=>Math.ceil(+n/2)+" x "+(r==="max"?"a few short of max":r))}
 function planFor(d){
   if(meetsOn(key(d)).length)return {t:"Meet day",n:"",l:[["Meet","Log every attempt in the meet series below. No lifting, jumps or grip work today."]]};
@@ -685,16 +803,17 @@ function fmt(v){const t=Math.round(v*48)/4,f=Math.floor(t/12),i=t-f*12;return f?
 function ordn(n){n=+n;const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
 function placeTxt(e){return e.j.place?ordn(e.j.place)+(e.j.field?" of "+e.j.field:""):""}
 function isMeetDay(k){return meetsOn(k).length>0}
+function hasMeetRes(k){if(isMeetDay(k))return true;const e=data[k];return !!(e&&e.j&&(["a1","a2","a3","a4","a5","a6"].some(f=>e.j[f])||e.j.place))}
 function meetBest(e){let b=null;if(!e||!e.j)return null;["a1","a2","a3","a4","a5","a6","throw"].forEach(f=>{const v=ftIn(e.j[f]);if(v!==null&&(b===null||v>b))b=v});return b}
 function pracBest(e,f){return e&&e.j?ftIn(e.j[f||"throw"]):null}
-function seasonBest(meet){let b=null;Object.keys(data).forEach(k=>{if(isMeetDay(k)!==meet)return;const v=meet?meetBest(data[k]):pracBest(data[k]);if(v!==null&&(b===null||v>b))b=v});return b}
+function seasonBest(meet){let b=null;Object.keys(data).forEach(k=>{if(hasMeetRes(k)!==meet)return;const v=meet?meetBest(data[k]):pracBest(data[k]);if(v!==null&&(b===null||v>b))b=v});return b}
 function series(e){return ["a1","a2","a3","a4","a5","a6"].map(f=>String(e.j[f]||"").trim()).filter(Boolean)}
 function weekStats(w){
   let lifts=0,mob=0,best=null,mbest=null,sbest=null,sl=[],ef=[];
   weekDays(w).forEach(d=>{const k=key(d),e=data[k];if(!e)return;norm(e);
     if(PLAN[d.getDay()].lift&&Object.keys(e.done).some(a=>a[0]==="e"&&e.done[a]))lifts++;
     if(Object.keys(e.done).some(a=>a[0]==="m"&&e.done[a]))mob++;
-    if(isMeetDay(k)){const t=meetBest(e);if(t!==null&&(mbest===null||t>mbest))mbest=t}
+    if(hasMeetRes(k)){const t=meetBest(e);if(t!==null&&(mbest===null||t>mbest))mbest=t}
     else{const t=pracBest(e),st=pracBest(e,"stand");if(t!==null&&(best===null||t>best))best=t;if(st!==null&&(sbest===null||st>sbest))sbest=st}
     if(e.j.sleep!==""&&e.j.sleep!=null&&!isNaN(+e.j.sleep))sl.push(+e.j.sleep);
     if(e.j.effort&&!isNaN(+e.j.effort))ef.push(+e.j.effort)});
@@ -724,6 +843,7 @@ function drawWeek(){
   box.appendChild(next);
   const end=new Date(wk);end.setDate(end.getDate()+6);
   $("range").textContent=md(wk)+" – "+md(end);
+  $("todayBtn").hidden=key(sel)===key(today);
   const s=weekStats(wk),bar=$("wkbar");bar.textContent="";
   const add=(label,val)=>{const sp=el("span",{},label+" ");sp.appendChild(el("b",{},val));bar.appendChild(sp)};
   add("Lift days",s.lifts+"/3");add("Mobility days",String(s.mob));
@@ -750,14 +870,33 @@ function drawDay(){
     cb.onchange=()=>{entry().done[id]=cb.checked;card.className="ex"+(cb.checked?" done":"");persist();drawWeek()};
     row.appendChild(cb);row.appendChild(lab);card.appendChild(row);
     if(x[2]!=="-"&&x[0]!=="Team practice"&&x[0].indexOf("Meet")!==0&&x[0].indexOf("Warm-up")!==0){
-      const inp=el("input",{type:"text","aria-label":x[0]+" weights and reps",placeholder:x[2]||"Weights, e.g. 95 x 3, 3, 3"});
-      inp.value=e.w[id]||"";
-      inp.oninput=()=>{entry().w[id]=inp.value;persist();drawWeek()};
-      card.appendChild(inp);
+      const isLb=!!LBH[x[0]]&&!x[2];let inp;
+      if(isLb){const wr=el("div",{"class":"wt"});inp=el("input",{type:"number",inputmode:"decimal",min:"0",step:"2.5","aria-label":x[0]+" weight in pounds, "+LBH[x[0]],placeholder:"–"});
+        const raw=e.w[id]||"",num=lbNum(raw);inp.value=num===null?"":num;
+        inp.oninput=()=>{entry().w[id]=inp.value;persist();drawWeek()};
+        wr.appendChild(inp);wr.appendChild(el("span",{},"lb · "+LBH[x[0]]));card.appendChild(wr);
+        if(raw&&String(num)!==String(raw).trim())card.appendChild(el("div",{"class":"last"},"Logged earlier as: "+raw));
+        const win=winFor(x[0],id,p);if(win){const wb=el("div",{"class":"win"}),hd=el("div",{"class":"wh"});hd.appendChild(el("span",{},"Target window"));hd.appendChild(el("b",{},win.lo===win.hi?win.lo+" lb":win.lo+"–"+win.hi+" lb"));wb.appendChild(hd);
+          const tr=el("div",{"class":"wtrack"}),band=el("i",{"class":"wband"}),mk=el("i",{"class":"wmark"});tr.appendChild(band);tr.appendChild(mk);wb.appendChild(tr);const msg=el("p",{"class":"wmsg"});wb.appendChild(msg);
+          const a=Math.max(0,win.lo-Math.max(10,win.hi*.12)),z=win.hi+Math.max(10,win.hi*.12),pc=v=>Math.max(0,Math.min(100,(v-a)/(z-a)*100));
+          band.style.left=pc(win.lo)+"%";band.style.width=Math.max(2,pc(win.hi)-pc(win.lo))+"%";
+          const upd=()=>{const v=inp.value===""?null:+inp.value;mk.hidden=v===null;if(v!==null)mk.style.left=pc(v)+"%";
+            wb.className="win"+(v===null?"":v>win.hi?" over":v<win.lo?" under":" in");
+            msg.textContent=v===null?win.why:v>win.hi?"Above the window. Only go heavier if the coach says so.":v<win.lo?"Below the window. Fine if form or bar speed needed it.":"In the window. Move up within it only if every rep is clean and fast."};
+          inp.addEventListener("input",upd);upd();card.appendChild(wb)}}
+      else{inp=el("input",{type:"text","aria-label":x[0]+" notes",placeholder:x[2]||NOTEH[x[0]]||"Notes"});inp.value=e.w[id]||"";
+        inp.oninput=()=>{entry().w[id]=inp.value;persist();drawWeek()};card.appendChild(inp)}
+      const sm2=String(x[1]).match(/^(\d+) x /),NS2=sm2?+sm2[1]:0;
+      if(NS2>1&&NS2<=10){const sw=el("div",{"class":"sets","role":"group","aria-label":x[0]+" sets"});sw.appendChild(el("span",{},"Sets"));
+        const paint=()=>{const c=+(entry().n[id]||0);[...sw.querySelectorAll("button")].forEach((b,k)=>b.setAttribute("aria-pressed",String(k<c)))};
+        for(let k=1;k<=NS2;k++){const b=el("button",{type:"button","aria-label":"Set "+k+" of "+NS2},String(k));
+          b.onclick=()=>{const en=entry(),c=+(en.n[id]||0),nc=c===k?k-1:k;en.n[id]=nc;const all=nc>=NS2;if(all!==!!en.done[id]){en.done[id]=all;cb.checked=all;card.className="ex"+(all?" done":"")}paint();persist();drawWeek()};sw.appendChild(b)}
+        cb.addEventListener("change",()=>{const en=entry();en.n[id]=cb.checked?NS2:0;paint()});
+        paint();card.appendChild(sw)}
       const lw=lastWeights(id,x[0]);
-      if(lw){const d=el("div",{"class":"last"},(p.deload?"Last full week (":"Last time (")+md(parse(lw[0]))+"): "+lw[1]);
-        const mm=p.deload&&p.lift?String(lw[1]).match(/^\s*(\d+(?:\.\d+)?)(.*)$/):null;
-        const fill=mm?Math.max(5,Math.round(+mm[1]*0.8/5)*5)+mm[2]:lw[1];
+      if(lw){const lwN=lbNum(lw[1]),d=el("div",{"class":"last"},(p.deload?"Last full week (":"Last time (")+md(parse(lw[0]))+"): "+(isLb&&lwN!==null?lwN+" lb":lw[1]));
+        const mm=p.deload&&p.lift&&lwN!==null?[0,lwN,""]:null;
+        const fill=isLb?(mm?String(Math.max(5,Math.round(lwN*0.8/5)*5)):(lwN===null?"":String(lwN))):(mm?Math.max(5,Math.round(+mm[1]*0.8/5)*5)+mm[2]:lw[1]);
         if(!p.deload||!p.lift||mm){const c=el("button",{type:"button","aria-label":(mm?"Use 80% of last full week for ":"Use last time’s entry for ")+x[0]},mm?"Use 80%":"Use");
         c.onclick=()=>{inp.value=fill;entry().w[id]=fill;persist();drawWeek()};
         d.appendChild(c)}card.appendChild(d)}}
@@ -767,7 +906,9 @@ function drawDay(){
       const g=el("div",{"class":"grid"});
       const mk=(lab,f,ph,num)=>{const wv=el("div",{}),inp2=el("input",{type:num?"number":"text",inputmode:num?"decimal":"text",placeholder:ph,"aria-label":"Power check "+lab});inp2.value=entry().p[f]||"";
         inp2.oninput=()=>{entry().p[f]=inp2.value;persist();drawWeek();pres()};wv.appendChild(el("label",{},lab));wv.appendChild(inp2);return wv};
-      g.appendChild(mk("Best broad jump","bj","e.g. 8 ft 4 in"));g.appendChild(mk("Best overhead throw","oh","e.g. 38 ft 6 in"));g.appendChild(mk("Med ball weight (lb)","mb","e.g. 10",true));tb.appendChild(g);
+      const bjw=mk("Best broad jump","bj",""),ohw=mk("Best overhead throw","oh","");bjw.style.gridColumn=ohw.style.gridColumn="1/-1";
+      g.appendChild(bjw);g.appendChild(ohw);g.appendChild(mk("Med ball weight (lb)","mb","e.g. 10",true));tb.appendChild(g);
+      distW(bjw.querySelector("input"));distW(ohw.querySelector("input"));
       const rl=el("p",{"class":"tres"});tb.appendChild(rl);
       function pres(){const all=powersAll(),k=key(sel),cur=all.find(t=>t.k===k),prev=all.filter(t=>t.k<k).pop();
         if(!cur){rl.textContent="Measure from the takeoff line to the back of the heels, and from your heels to where the ball lands.";return}
@@ -788,9 +929,11 @@ function drawDay(){
         res();card.appendChild(tb)}
       const tg=target(x[0],sel);
       if(tg){const tl=el("div",{"class":"last"},"Target: "+tg.w+" lb x "+TLn.reps+(tg.dl?" (deload, 80%)":p.light?" (or a bit lighter today)":tg.wks?" (+"+(tg.wks*TLn.step)+" lb since the "+md(parse(tg.t.k))+" check, only if every rep last week was clean; otherwise repeat)":" (from the "+md(parse(tg.t.k))+" check)"));
-        const ub=el("button",{type:"button","aria-label":"Use target weight for "+x[0]},"Use target");const tToday=e.t[x[0]]&&+e.t[x[0]].w>0,fillT=tg.w+" x "+TLn.reps+(p.light?"":" ("+(tToday?(x[0]==="Cleans"?4:2):TLn.sets)+" sets"+(tToday?" after the check":"")+")");
-        ub.onclick=()=>{const ip=card.querySelector('input[type=text]');if(ip){ip.value=fillT;entry().w[id]=fillT;persist();drawWeek()}};tl.appendChild(ub);card.appendChild(tl)}
-      else if(!testsFor(x[0]).length)card.appendChild(el("div",{"class":"last"},"A target weight appears after the first strength check (week of Dec 14)."))}
+        const ub=el("button",{type:"button","aria-label":"Use target weight for "+x[0]},"Use target");const tToday=e.t[x[0]]&&+e.t[x[0]].w>0,fillT=String(tg.w);
+        ub.onclick=()=>{const ip=card.querySelector('.wt input');if(ip){ip.value=fillT;entry().w[id]=fillT;persist();drawWeek()}};tl.appendChild(ub);
+        if(tToday)tl.appendChild(document.createTextNode(" Today: "+(x[0]==="Cleans"?4:2)+" sets after the check."));card.appendChild(tl);
+        const ip0=card.querySelector('.wt input');if(ip0&&!ip0.value)ip0.placeholder=fillT}
+      else if(!testsFor(x[0]).length)card.appendChild(el("div",{"class":"last"},"A target weight appears after your first strength check on "+ckTxt(x[0])+"."))}
     L.appendChild(card)});
   if(!p.light&&!p.deload&&p.l.some(x=>x[0]==="Broad jumps")&&powerDue(sel))$("dayNote").textContent="Power check week: see the box on broad jumps. "+p.n;
   if(p.lift&&!p.light&&!p.deload&&Object.keys(TL).some(n=>p.l.some(x=>x[0]===n)&&testDue(n,sel)))$("dayNote").textContent="Strength check week: see the check box on "+p.l.filter(x=>TL[x[0]]).map(x=>x[0].toLowerCase()).join(" and ")+". "+p.n;
@@ -799,8 +942,9 @@ function drawDay(){
   if(tot0){const lift=p.lift||p.light;
     dt.textContent=(lift?"Lift total: ":p.l.some(x=>x[0]==="Box jumps")?"At home: ":"Session total: ")+"about "+tot0+" min";
     dt.appendChild(el("span",{},lift?"Includes rest between sets and warm-up sets. Add 5 to 10 minutes if the weight room is busy.":p.l.some(x=>x[0]==="Box jumps")?"10 minutes of mobility, jumps and grip work, after team practice.":"Includes warm-up, full rest between sprints, and cool-down."))}
-  const m=$("mobBody");m.textContent="";let tot=0;
-  function count(){const e2=entry();let g=0;MOB.forEach((gr,a)=>gr[1].forEach((x,b)=>{if(e2.done["m"+a+"_"+b])g++}));$("mobSum").textContent="Mobility checklist ("+g+"/"+tot+") · about "+MIN.Mobility+" min"}
+  const m=$("mobBody");m.textContent="";let tot=0;const isMeetD=meetsOn(key(sel)).length>0;
+  if(isMeetD)m.appendChild(el("p",{"class":"plan"},"Do this after your last throw, not before. Hold each stretch about 30 seconds and breathe slowly. Before throwing, stick to the dynamic moves in the meet warm-up; long stretch holds right before an explosive event can take some pop out of the muscles."));
+  function count(){const e2=entry();let g=0;MOB.forEach((gr,a)=>gr[1].forEach((x,b)=>{if(e2.done["m"+a+"_"+b])g++}));$("mobSum").textContent=(isMeetD?"After the meet: cool-down mobility (":"Mobility checklist (")+g+"/"+tot+") · about "+MIN.Mobility+" min"}
   MOB.forEach((g,gi)=>{
     const gd=el("div",{"class":"group"});gd.appendChild(el("h3",{},g[0]));
     g[1].forEach((x,xi)=>{const id="m"+gi+"_"+xi;tot++;
@@ -819,21 +963,61 @@ function drawDay(){
   WARM.forEach((x,i)=>{const id="w"+i,r=el("label",{"class":"chk"}),c=el("input",{type:"checkbox"});c.checked=!!e.done[id];
     c.onchange=()=>{entry().done[id]=c.checked;persist();drawWeek();wcount()};
     const s=el("span",{},x[0]+" ");s.appendChild(el("small",{},x[1]));r.appendChild(c);r.appendChild(s);wb.appendChild(r)});
-  wcount();$("warm").open=mt.length>0;$("practiceBox").hidden=mt.length>0;$("feltLab").textContent=mt.length?"Meet felt (1–10)":"Practice felt (1–10)";$("warm").hidden=!mt.length;
+  wcount();$("warm").open=mt.length>0;
+  {const mb=$("mob"),wm=$("warm");if(mt.length)mb.parentNode.insertBefore(wm,mb);else mb.parentNode.insertBefore(mb,wm)}$("practiceBox").hidden=mt.length>0;$("feltLab").textContent=mt.length?"Meet felt (1 rough, 10 great)":"Practice felt (1 rough, 10 great)";$("warm").hidden=!mt.length;
   $("meetBox").hidden=!mt.length;
-  function glide(){const e4=entry(),f=pracBest(e4),st=pracBest(e4,"stand");$("glideGap").textContent=f!==null&&st!==null?(f>st?"The glide adds "+fmt(f-st)+" over the stand throw.":"Full throw isn’t beating the stand throw yet. Worth asking the coach about the glide."):""}
-  function mbshow(){const mb=meetBest(entry());$("meetBest").textContent=mb===null?"":"Best meet mark: "+fmt(mb)}
+  const prevBest=(fn)=>{let b=null;const ck=key(sel);Object.keys(data).forEach(k=>{if(k===ck)return;const v=fn(k);if(v!==null&&(b===null||v>b))b=v});return b};
+  function prShow(box,txt){let n=box.nextElementSibling;if(!n||!n.classList||!n.classList.contains("prnote")){n=el("div",{"class":"prnote"});box.parentNode.insertBefore(n,box.nextSibling)}n.textContent=txt;n.hidden=!txt}
+  function glide(){const e4=entry(),f=pracBest(e4),st=pracBest(e4,"stand");
+    const pf=prevBest(k=>hasMeetRes(k)?null:pracBest(norm(data[k]))),ps=prevBest(k=>hasMeetRes(k)?null:pracBest(norm(data[k]),"stand"));
+    const msgs=[];if(f!==null&&pf!==null&&f>pf)msgs.push("New practice best throw");if(st!==null&&ps!==null&&st>ps)msgs.push("New stand throw best");prShow($("glideGap"),msgs.join(" · "));
+    $("glideGap").textContent=f!==null&&st!==null?(f>st?"The glide adds "+fmt(f-st)+" over the stand throw.":"Full throw isn’t beating the stand throw yet. Worth asking the coach about the glide."):""}
+  function mbshow(){const mb=meetBest(entry());$("meetBest").textContent=mb===null?"":"Best meet mark: "+fmt(mb);
+    const pm=prevBest(k=>hasMeetRes(k)?meetBest(norm(data[k])):null);prShow($("meetBest"),mb!==null&&pm!==null&&mb>pm?"New meet personal best":"")}
   JF.forEach(([f])=>{const n=$(f);n.value=e.j[f]||"";n.oninput=()=>{entry().j[f]=n.value;persist();drawWeek();glide()}});
   ["a1","a2","a3","a4","a5","a6","place","field","pts"].forEach(f=>{const n=$(f);n.value=e.j[f]||"";n.oninput=()=>{entry().j[f]=n.value;persist();drawWeek();mbshow()}});
   const fin=$("finals");fin.checked=!!e.j.finals;fin.onchange=()=>{entry().j.finals=fin.checked?"yes":"";persist();drawWeek()};
-  glide();mbshow();
+  glide();mbshow();refreshDist();
   const fb=$("filmed"),sb=$("sent");fb.checked=!!e.j.filmed;sb.checked=!!e.j.sent;$("sentRow").hidden=!fb.checked;
   fb.onchange=()=>{entry().j.filmed=fb.checked?"yes":"";$("sentRow").hidden=!fb.checked;persist();drawWeek()};
   sb.onchange=()=>{entry().j.sent=sb.checked?"yes":"";persist();drawWeek()};
-  $("filmBox").hidden=!p.l.length&&!mt.length;
+  $("filmBox").hidden=!p.l.length&&!mt.length;drawVidLink();
   $("saved").textContent="";
+  refreshScale();updSums();drawEnj();
+  {const pg=$("pgoal");pg.value=e.j.pgoal||"";
+    const lastFocus=Object.keys(data).filter(k=>k<key(sel)&&data[k].j&&data[k].j.focus).sort().pop();pg.placeholder=lastFocus?"e.g. "+data[lastFocus].j.focus:"One thing you control, e.g. stay tall in the glide";
+    pg.oninput=()=>{entry().j.pgoal=pg.value;persist();drawWeek()};
+    const pd=$("pdone");const paintPD=()=>pd.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(entry().j.pdone===b.dataset.v)));
+    pd.querySelectorAll("button").forEach(b=>{b.onclick=()=>{const en=entry();en.j.pdone=en.j.pdone===b.dataset.v?"":b.dataset.v;paintPD();persist();drawWeek()}});paintPD()}
+  const liftsLeft=p.l.length&&p.l.some((x,i)=>!e.done["ex"+i]),wd=sel.getDay()>=1&&sel.getDay()<=5;
+  const order=[[$("secLift"),p.l.length>0,!liftsLeft],[$("practiceBox"),!mt.length&&wd,!!(e.j.throw||e.j.drills||e.j.nthrows)],[$("meetBox"),mt.length>0,series(e).length>0],[$("secJour"),true,!!(e.j.effort||e.j.sleep||e.j.felt||e.j.good)]];
+  let opened=false;order.forEach(([d,vis,done])=>{d.open=vis&&!done&&!opened;if(d.open)opened=true});
+  $("secLift").hidden=!p.l.length;$("mob").open=false;
 }
+function updSums(){const p=planFor(sel),e=entry(),mt=meetsOn(key(sel)).length>0;
+  const set=(id,t,ok)=>{const n=$(id);n.textContent=t;n.className="sm"+(ok?" ok":"")};
+  const n=p.l.length,d=p.l.filter((x,i)=>e.done["ex"+i]).length;set("smLift",n?d+" of "+n+" done":"",n&&d===n);
+  const pb=[];if(e.j.throw&&pracBest(e)!==null)pb.push("Full "+fmt(pracBest(e)));if(e.j.stand&&pracBest(e,"stand")!==null)pb.push("Stand "+fmt(pracBest(e,"stand")));
+  set("smPrac",pb.length?pb.join(" · "):e.j.drills||e.j.nthrows?"Logged":"Not logged",pb.length>0||!!e.j.drills);
+  const mb=meetBest(e),sr=series(e);set("smMeet",mb!==null?"Best "+fmt(mb)+(e.j.place?" · "+ordn(e.j.place):""):sr.length?sr.length+" attempts":"Not logged",mb!==null);
+  const jb=[];if(e.j.effort)jb.push("Effort "+e.j.effort);if(e.j.felt)jb.push((mt?"Meet ":"Practice ")+e.j.felt);if(e.j.sleep)jb.push(e.j.sleep+" h sleep");
+  set("smJour",jb.length?jb.join(" · "):"Not logged",jb.length>0)}
 
+function drawVidLink(){const b=$("vidLinkBox");if(!b)return;b.textContent="";const u=sd.vlink||"";
+  if(u){const a=el("a",{"class":"vbtn",href:u,target:"_blank",rel:"noopener noreferrer"},"Upload to the shared video folder");b.appendChild(a);
+    const ch=el("button",{type:"button","class":"vchg"},"Change link");ch.onclick=()=>{sd.vlink="";ssave();drawVidLink()};b.appendChild(ch);return}
+  b.appendChild(el("p",{"class":"plan"},"Add the shared Google Drive folder (or upload form) link once and an upload button appears here. It’s saved only on this phone."));
+  const r=el("div",{"class":"vrow"}),i=el("input",{type:"url",inputmode:"url",placeholder:"Paste the Google Drive link","aria-label":"Shared video folder link"}),sv=el("button",{type:"button","class":"vchg"},"Save"),m=el("p",{"class":"wmsg"});
+  sv.onclick=()=>{const v=i.value.trim();if(!/^https:\/\/\S+$/.test(v)){m.textContent="Paste the full link, starting with https://";return}sd.vlink=v;ssave();drawVidLink()};
+  r.appendChild(i);r.appendChild(sv);b.appendChild(r);b.appendChild(m)}
+function enjList(){const e=sd.enjoy||{};return Object.keys(e).filter(k=>+e[k]>0).sort().map(k=>({k,v:+e[k]}))}
+function enjDip(){const l=enjList();if(l.length<3)return null;const [a,b,c]=l.slice(-3);if(b.v<a.v&&c.v<b.v)return "Enjoyment has dipped two weeks in a row ("+a.v+", "+b.v+", "+c.v+"). That’s common mid-season, and worth a quick chat with the coach or family about how training feels. Rest and fun matter as much as reps.";if(c.v<=3)return "This week wasn’t much fun. That happens. If it sticks around, talk to the coach or someone at home about it.";return null}
+function drawEnj(){const box=$("enjBox"),wkK=key(wk),dw=sel.getDay(),done=sd.enjoy&&sd.enjoy[wkK];
+  const end=new Date(wk);end.setDate(end.getDate()+6);const show=key(sel)<=key(today)&&(dw===5||dw===6||dw===0||!!done);box.hidden=!show;if(!show)return;
+  const sc=$("enjScale");sc.textContent="";for(let n=1;n<=10;n++){const b=el("button",{type:"button","aria-pressed":String(+((sd.enjoy||{})[wkK])===n),"aria-label":"Enjoyment "+n+" of 10"},String(n));
+    b.onclick=()=>{sd.enjoy=sd.enjoy||{};sd.enjoy[wkK]=+sd.enjoy[wkK]===n?0:n;ssave();toast("Saved");drawEnj()};sc.appendChild(b)}
+  const nt=$("enjNote");nt.value=(sd.enjNote||{})[wkK]||"";nt.oninput=()=>{sd.enjNote=sd.enjNote||{};sd.enjNote[wkK]=nt.value;ssave()};
+  const f=enjDip(),fl=$("enjFlag");fl.hidden=!f||!done;fl.textContent=f||""}
 function drawHist(){
   const list=$("histList");list.textContent="";
   const keys=Object.keys(data).filter(hasData).sort().reverse();
@@ -845,12 +1029,12 @@ function drawHist(){
     const b=el("button",{"class":"entry"});
     b.appendChild(el("b",{},FULL[d.getDay()]+", "+md(d)));
     const bits=[];
-    if(n)bits.push(n+" exercises done");if(mo)bits.push(mo+" mobility moves");
+    if(n)bits.push(n+(n===1?" exercise":" exercises")+" done");if(mo)bits.push(mo+" mobility moves");
     if(e.j.effort)bits.push("effort "+e.j.effort);if(e.j.felt)bits.push("practice "+e.j.felt);
-    if(isMeetDay(k)){const mb=meetBest(e);if(mb!==null)bits.push("meet best "+fmt(mb));if(placeTxt(e))bits.push(placeTxt(e));if(e.j.finals)bits.push("made finals")}
+    if(hasMeetRes(k)){const mb=meetBest(e);if(mb!==null)bits.push("meet best "+fmt(mb));if(placeTxt(e))bits.push(placeTxt(e));if(e.j.finals)bits.push("made finals")}
     else{if(e.j.throw)bits.push("full "+e.j.throw);if(e.j.stand)bits.push("stand "+e.j.stand)}if(e.j.sleep)bits.push(e.j.sleep+" h sleep");
     b.appendChild(el("div",{},bits.join(", ")||"Notes only"));
-    if(isMeetDay(k)&&series(e).length)b.appendChild(el("div",{},"Series: "+series(e).join(", ")));
+    if(hasMeetRes(k)&&series(e).length)b.appendChild(el("div",{},"Series: "+series(e).join(", ")));
     [["good","Good"],["fix","Fix"],["focus","Focus"],["concern","Concern"]].forEach(([f,l])=>{if(e.j[f])b.appendChild(el("div",{},l+": "+e.j[f]))});
     b.onclick=()=>{sel=d;wk=monday(d);show("log");drawAll();window.scrollTo(0,0)};
     list.appendChild(b)})
@@ -859,15 +1043,15 @@ function drawHist(){
 function dayText(k,out){
   const e=norm(data[k]),d=parse(k),pl=planFor(d);
   out.push(FULL[d.getDay()]+" "+k+": "+pl.t);
-  const mt=meetsOn(k);if(mt.length)out.push("Meet: "+mt.join("; "));
-  pl.l.forEach((x,i)=>{const id="ex"+i;if(e.done[id]||e.w[id])out.push("- "+x[0]+(e.done[id]?" (done)":" (not checked)")+(e.w[id]?": "+e.w[id]:""))});
+  const mt0=meetsOn(k),mt=mt0.length?mt0:hasMeetRes(k)?["Meet"]:[];if(mt.length)out.push("Meet: "+mt.join("; "));
+  pl.l.forEach((x,i)=>{const id="ex"+i,ns=String(x[1]).match(/^(\d+) x /);if(e.done[id]||e.w[id]||e.n[id])out.push("- "+x[0]+(e.done[id]?" (done)":e.n[id]&&ns?" ("+e.n[id]+"/"+ns[1]+" sets)":" (not checked)")+(e.w[id]?": "+wTxt(x[0],e.w[id]):""))});
   const m=Object.keys(e.done).filter(a=>e.done[a]&&a[0]==="m").length;
   if(m)out.push("Mobility: "+m+" moves done");
   if(e.p&&(e.p.bj||e.p.oh))out.push("Power check: broad jump "+(e.p.bj||"–")+", overhead med ball throw "+(e.p.oh||"–")+(e.p.mb?" ("+e.p.mb+" lb ball)":""));
   if(e.j.filmed)out.push("Filmed: yes"+(e.j.sent?", sent to coach":", not sent to coach yet"));
   Object.keys(e.t).forEach(n=>{const t=e.t[n];if(t&&+t.w>0&&+t.r>0)out.push("Strength check, "+n+": "+t.w+" lb x "+t.r+" (estimated max about "+rnd(e1(+t.w,+t.r),5)+" lb)")});
   if(mt.length){const sr=series(e),mb=meetBest(e);if(sr.length)out.push("Meet series: "+sr.join(", "));if(mb!==null)out.push("Best meet mark: "+fmt(mb));
-    const pl=placeTxt(e),xs=[];if(pl)xs.push("Place: "+pl);if(e.j.finals)xs.push("Made finals");if(e.j.pts)xs.push("Team points: "+e.j.pts);if(xs.length)out.push(xs.join(". ")+".")}
+    const pl=placeTxt(e),xs=[];if(pl)xs.push("Place: "+pl);if(e.j.finals)xs.push("Made finals");if(e.j.pgoal)xs.push("Process goal: "+e.j.pgoal+(e.j.pdone?" ("+({yes:"did it",partly:"partly",no:"not yet"})[e.j.pdone]+")":""));if(e.j.pts)xs.push("Team points: "+e.j.pts);if(xs.length)out.push(xs.join(". ")+".")}
   JF.forEach(l=>{if(mt.length&&["drills","nthrows","focus","concern","throw","stand"].indexOf(l[0])>-1)return;if(e.j[l[0]])out.push((l[0]==="felt"&&mt.length?"Meet felt":l[1])+": "+e.j[l[0]])});
   out.push("")}
 let shareMode="week";
@@ -878,7 +1062,7 @@ function buildText(){
     const keys=weekDays(wk).map(key).filter(hasData);
     if(!keys.length)return "";
     out.push("Training log, week of "+md(wk)+" – "+md(end));
-    out.push("Lift days: "+s.lifts+"/3. Mobility days: "+s.mob+". Best practice full throw: "+(s.best===null?"none logged":fmt(s.best))+". Best stand throw: "+(s.sbest===null?"none logged":fmt(s.sbest))+". Best meet mark: "+(s.mbest===null?"no meet":fmt(s.mbest))+". Avg sleep: "+(s.sleep===null?"not logged":s.sleep+" h")+". Avg lift effort: "+(s.effort===null?"not logged":s.effort)+".");
+    out.push("Lift days: "+s.lifts+"/3. Mobility days: "+s.mob+". Best practice full throw: "+(s.best===null?"none logged":fmt(s.best))+". Best stand throw: "+(s.sbest===null?"none logged":fmt(s.sbest))+". Best meet mark: "+(s.mbest===null?"no meet":fmt(s.mbest))+". Avg sleep: "+(s.sleep===null?"not logged":s.sleep+" h")+". Avg lift effort: "+(s.effort===null?"not logged":s.effort)+"."+((sd.enjoy||{})[key(wk)]?" Enjoyment this week: "+sd.enjoy[key(wk)]+"/10"+((sd.enjNote||{})[key(wk)]?" ("+sd.enjNote[key(wk)]+")":"")+".":""));
     out.push("");keys.forEach(k=>dayText(k,out));
   }else{const keys=Object.keys(data).filter(hasData).sort();if(!keys.length)return "";out.push("Training log, every entry","");keys.forEach(k=>dayText(k,out))}
   return out.join("\n").trim()}
@@ -888,18 +1072,18 @@ function copyText(t,box,msg,okText){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>{msg.textContent=okText},fallback)}else fallback()}
 function setMode(m){shareMode=m;$("sWeek").setAttribute("aria-pressed",String(m==="week"));$("sAll").setAttribute("aria-pressed",String(m==="all"));$("shareText").hidden=true;$("shareMsg").textContent=""}
 $("sWeek").onclick=()=>setMode("week");$("sAll").onclick=()=>setMode("all");
-$("shareBtn").onclick=()=>{const t=buildText();if(!t){$("shareMsg").textContent=shareMode==="week"?"Nothing logged for the week shown on the Log tab.":"Nothing to share yet. Log a workout first.";return}
+$("shareBtn").onclick=()=>{const t=buildText();if(!t){$("shareMsg").textContent=shareMode==="week"?"Nothing logged for the week shown on the Today tab.":"Nothing to share yet. Log a workout first.";return}
   copyText(t,$("shareText"),$("shareMsg"),"Copied. Paste it into a text or email.")};
 $("backupBtn").onclick=()=>{const t=JSON.stringify({v:1,data:data,season:sd});
   const box=$("restoreText");box.value="";copyText(t,box,$("backupMsg"),"Backup copied. Paste it into Notes to keep it safe.")};
 let armed=false;
 $("restoreBtn").onclick=()=>{const msg=$("restoreMsg");let o;
   try{o=JSON.parse($("restoreText").value.trim())}catch(e){msg.textContent="That doesn’t look like a backup code. Paste the whole code.";return}
-  if(!o||typeof o.data!=="object"){msg.textContent="That doesn’t look like a backup code. Paste the whole code.";return}
+  if(!o||!o.data||typeof o.data!=="object"||Array.isArray(o.data)){msg.textContent="That doesn’t look like a backup code. Paste the whole code.";return}
   if(!armed){armed=true;$("restoreBtn").textContent="Tap again to replace this phone’s log";msg.textContent="Restoring replaces every entry on this phone with the backup.";return}
   armed=false;$("restoreBtn").textContent="Restore from backup";
-  data=o.data;sd=o.season||{};persist();ssave();$("restoreText").value="";
-  msg.textContent="Restored "+Object.keys(data).filter(hasData).length+" entries.";drawHist();drawAll()};
+  const cd=cleanData(o.data),skipped=Object.keys(o.data).length-Object.keys(cd).length;data=cd;sd=cleanSeason(o.season);persist();ssave();$("restoreText").value="";
+  msg.textContent="Restored "+Object.keys(data).filter(hasData).length+" entries."+(skipped>0?" Skipped "+skipped+" damaged "+(skipped===1?"entry":"entries")+".":"");drawHist();drawAll()};
 $("restoreText").oninput=()=>{armed=false;$("restoreBtn").textContent="Restore from backup"};
 
 function dl(k){const p=k.split("-");return MN[+p[1]-1]+" "+(+p[2])}
@@ -917,19 +1101,24 @@ function rows(box,list,meets){box.textContent="";list.forEach(x=>{
     b.onclick=()=>{sd.meets=sd.meets.filter(m=>m!==x);ssave();drawSeason()};r.appendChild(b)}
   c.appendChild(r);box.appendChild(c)})}
 function drawChecks(){const box=$("checks");box.textContent="";
+  const sc=el("div",{"class":"ex"});sc.appendChild(el("b",{},"Check schedule"));
+  [["Cleans","Cleans and front squats"],["Bench press","Bench"]].forEach(([n,lab])=>{const parts=checkDates(n).map(c=>{const done=testsFor(n).some(t=>winStart(parse(t.k))===c.w);return c.skip?FULL[c.d.getDay()].slice(0,3)+" "+md(c.d)+" skipped ("+c.skip.why+" "+md(c.skip.d)+")":FULL[c.d.getDay()].slice(0,3)+" "+md(c.d)+(c.moved?" (moved a week)":"")+(done?" ✓":"")});
+    sc.appendChild(el("p",{"class":"plan"},lab+": "+parts.join(" · ")))});
+  sc.appendChild(el("p",{"class":"plan"},"A check moves back a week if it lands on or the day before a meet, or within 10 days of a meet marked Big. In February (peak phase) it’s skipped instead, so nothing heavy lands right before championships. It follows whichever meets are set to In, varsity or JV."));
+  box.appendChild(sc);
   Object.keys(TL).forEach(n=>{const ts=testsFor(n),c=el("div",{"class":"ex"});c.appendChild(el("b",{},n));
-    if(!ts.length)c.appendChild(el("p",{"class":"plan"},"No check logged yet."));
+    if(!ts.length)c.appendChild(el("p",{"class":"plan"},"No check logged yet. Next: "+ckTxt(n)+"."));
     else{ts.slice(-3).reverse().forEach(t=>c.appendChild(el("p",{"class":"plan"},md(parse(t.k))+": "+t.w+" lb x "+t.r+", estimated max about "+rnd(t.e,5)+" lb")));
       const tg=target(n,today);if(tg)c.appendChild(el("p",{},"Working weight now: "+tg.w+" lb x "+TL[n].reps))}
     box.appendChild(c)})}
 function drawPowers(){const box=$("powers");box.textContent="";const all=powersAll();
-  if(!all.length){box.appendChild(el("p",{"class":"plan"},"No power check logged yet. The first one is the week of Dec 14."));return}
+  if(!all.length){box.appendChild(el("p",{"class":"plan"},"No power check logged yet. The first one is Tue Dec 15 or Thu Dec 17, on a jump day."));return}
   all.slice(-3).reverse().forEach((t,i,a)=>{const pv=all[all.indexOf(t)-1];const c=el("div",{"class":"ex"});c.appendChild(el("b",{},md(parse(t.k))));
     c.appendChild(el("p",{"class":"plan"},"Broad jump: "+(t.bj!==null?fmt(t.bj)+(pv?chg(t.bj,pv.bj):""):"–")+". Overhead throw: "+(t.oh!==null?fmt(t.oh)+(pv?chg(t.oh,pv.oh):""):"–")+(t.mb?" ("+t.mb+" lb ball)":"")));box.appendChild(c)})}
 function drawSeason(){drawChecks();drawPowers();
-  const g=$("goal");g.value=sd.goal||"45 ft 11 in";
+  const g=$("goal");g.value=sd.goal||"45 ft 11 in";if(g._dw)g._dw();
   function gap(){const b=seasonBest(true),pb=seasonBest(false),gv=ftIn(g.value);$("bestNow").value=b===null?"None yet":fmt(b);$("bestPrac").value=pb===null?"None yet":fmt(pb);
-    $("gap").textContent=b===null?"No meet marks yet. The goal gap uses meet marks only, since practice throws don’t count for qualifying.":gv===null?"Enter the goal like 45 ft 11 in.":b>=gv?"At or above the goal mark.":fmt(gv-b)+" to go."}
+    $("gap").textContent=b===null?"No meet marks yet. The goal gap uses meet marks only, since practice throws don’t count for qualifying.":gv===null?"Enter the goal like 45 ft 11 in.":b>=gv?"At or above the goal mark.":fmt(gv-b)+" to the goal mark."}
   g.oninput=()=>{sd.goal=g.value;ssave();gap()};gap();
   rows($("dates"),KEYD);
   rows($("meets"),SCHED.concat(sd.meets||[]).sort((a,b)=>a[0]<b[0]?-1:1),true)}
@@ -937,7 +1126,7 @@ $("addMeet").onclick=()=>{const d=$("mdate").value,n=$("mname").value.trim();
   if(!d||!n){$("meetMsg").textContent="Pick a date and type the meet name.";return}
   (sd.meets=sd.meets||[]).push([d,n]);
   if($("mbig").checked){sd.big=sd.big||{};sd.big[d+"|"+n]=true}
-  ssave();$("mname").value="";$("mbig").checked=false;$("meetMsg").textContent="Added. The day shows a red line on the Log tab.";drawSeason();drawAll()};
+  ssave();$("mname").value="";$("mbig").checked=false;$("meetMsg").textContent="Added. The day shows a red line on the Today tab.";drawSeason();drawAll()};
 
 function drawGloss(){
   const box=$("glossList");if(box.children.length)return;
@@ -953,34 +1142,53 @@ function drawGloss(){
 function drawProgress(){
   const FT=v=>{const t=Math.round(v*48)/4,f=Math.floor(t/12),i=t-f*12;return f+"′ "+i+"″"};
   const FD=v=>{v=Math.abs(v);return Math.round(v*48)/4<12?(Math.round(v*48)/4)+"″":FT(v)};
+  {const hb=$("pHabits");hb.textContent="";const ks=Object.keys(data).filter(hasData);
+    const ht=(lab,val,sub)=>{const t=el("div",{"class":"tile"});t.appendChild(el("small",{},lab));t.appendChild(el("b",{},val));if(sub)t.appendChild(el("span",{},sub));hb.appendChild(t)};
+    const lifts=ks.filter(k=>{const e=norm(data[k]),pl=planFor(parse(k));return pl.lift&&pl.l.some((x,i)=>e.done["ex"+i])}).length;
+    const sl=ks.map(k=>data[k].j&&data[k].j.sleep).filter(v=>v!==""&&v!=null&&!isNaN(+v)).map(Number),s8=sl.filter(v=>v>=8).length;
+    const jn=ks.filter(k=>{const j=data[k].j||{};return j.effort||j.felt||j.good||j.fix}).length;
+    const fl=ks.filter(k=>data[k].j&&data[k].j.filmed),sn=fl.filter(k=>data[k].j.sent).length;
+    ht("Lift days done",String(lifts),"Workouts with at least one exercise ticked");
+    ht("Nights with 8+ hours",sl.length?Math.round(s8/sl.length*100)+"%":"–",sl.length?s8+" of "+sl.length+" nights logged":"Log sleep in the journal");
+    ht("Journal days",String(jn),"Days you reflected on training");
+    const pgs=ks.filter(k=>data[k].j&&data[k].j.pdone),pgy=pgs.filter(k=>data[k].j.pdone==="yes").length,pgp=pgs.filter(k=>data[k].j.pdone==="partly").length;
+    ht("Process goals hit",pgs.length?pgy+" of "+pgs.length:"–",pgs.length?(pgp?pgp+" partly":"Meets with a goal checked"):"Set one on meet days");
+    ht("Videos sent to coach",fl.length?sn+" of "+fl.length:"–",fl.length?"Filmed days":"Tick Filmed today")}
+  {const box=$("pPR");box.textContent="";const tk=key(today),wkAgo=new Date(today);wkAgo.setDate(wkAgo.getDate()-7);const recent=k=>k>=key(wkAgo)&&k<=tk;
+    const best=(fn)=>{let b=null,bk=null;Object.keys(data).sort().forEach(k=>{const v=fn(k);if(v!==null&&v!==undefined&&(b===null||v>b)){b=v;bk=k}});return b===null?null:{v:b,k:bk}};
+    const rows=[["Meet",best(k=>hasMeetRes(k)?meetBest(norm(data[k])):null),FT],["Practice full throw",best(k=>hasMeetRes(k)?null:pracBest(norm(data[k]))),FT],["Stand throw",best(k=>hasMeetRes(k)?null:pracBest(norm(data[k]),"stand")),FT],
+      ["Broad jump",best(k=>data[k].p&&data[k].p.bj?ftIn(data[k].p.bj):null),FT],["Overhead med ball throw",best(k=>data[k].p&&data[k].p.oh?ftIn(data[k].p.oh):null),FT]];
+    Object.keys(TL).forEach(n=>rows.push([n+" (estimated max)",best(k=>{const t=data[k].t&&data[k].t[n];return t&&+t.w>0&&+t.r>0?rnd(e1(+t.w,+t.r),5):null}),v=>v+" lb"]));
+    let any=false;rows.forEach(([lab,b,f])=>{if(!b)return;any=true;const r=el("div",{"class":"prrow"}),l=el("span",{},lab);if(recent(b.k))l.appendChild(el("span",{"class":"newpr"},"New"));r.appendChild(l);r.appendChild(el("b",{},f(b.v)));r.appendChild(el("small",{},"Set "+dl(b.k)));box.appendChild(r)});
+    if(!any)box.appendChild(el("p",{"class":"pempty"},"Your best marks show up here as you log them. Every new best gets a New tag for a week."))}
   const isFoul=v=>/^\s*(f|foul|x)\s*$/i.test(String(v||""));
-  const mkeys=Object.keys(data).filter(hasData).sort().filter(k=>isMeetDay(k));
+  const mkeys=Object.keys(data).filter(hasData).sort().filter(k=>hasMeetRes(k));
   const meets=mkeys.map(k=>{const e=norm(data[k]),att=["a1","a2","a3","a4","a5","a6"].map(f=>e.j[f]).map(v=>String(v||"").trim()).filter(Boolean);
     const legal=att.map(ftIn).filter(v=>v!==null),fouls=att.filter(isFoul).length;let best=meetBest(e);
-    return {k,name:meetsOn(k).join("; "),att,legal,fouls,best,place:+e.j.place||null,field:+e.j.field||null,finals:!!e.j.finals,pts:e.j.pts||"",ptxt:placeTxt(e)}}).filter(m=>m.best!==null||m.att.length||m.place);
+    return {k,name:meetsOn(k).join("; ")||"Meet (set to Out on the Season tab)",att,legal,fouls,best,place:+e.j.place||null,field:+e.j.field||null,finals:!!e.j.finals,pts:e.j.pts||"",ptxt:placeTxt(e)}}).filter(m=>m.best!==null||m.att.length||m.place);
   const tiles=$("pTiles");tiles.textContent="";
   const tile=(lab,val,sub,up)=>{const t=el("div",{"class":"tile"});t.appendChild(el("small",{},lab));t.appendChild(el("b",{},val));if(sub)t.appendChild(el("span",{"class":up?"up":""},sub));tiles.appendChild(t)};
   const goal=ftIn(sd.goal||"45 ft 11 in"),mb=meets.filter(m=>m.best!==null);
   const sbest=mb.length?Math.max(...mb.map(m=>m.best)):null,pBest=seasonBest(false);
-  tile("Season best (meet)",sbest===null?"–":FT(sbest),goal!==null&&sbest!==null?(sbest>=goal?"At or above the goal":FD(goal-sbest)+" to goal"):"Meet marks only",sbest!==null&&goal!==null&&sbest>=goal);
+  tile("Season best (meet)",sbest===null?"–":FT(sbest),goal!==null&&sbest!==null?(sbest>=goal?"At or above the goal":FD(goal-sbest)+" to the goal mark"):"Meet marks only",sbest!==null&&goal!==null&&sbest>=goal);
   const last=mb[mb.length-1],prev=mb[mb.length-2];
   tile("Last meet",last?FT(last.best):"–",last?(prev?(last.best>=prev.best?"+":"−")+FD(last.best-prev.best)+" vs. previous meet":md(parse(last.k))):"No meets yet",!!(last&&prev&&last.best>prev.best));
   const l3=mb.slice(-3);tile("Average, last 3 meets",l3.length?FT(l3.reduce((a,m)=>a+m.best,0)/l3.length):"–",l3.length?l3.length+" meet"+(l3.length>1?"s":""):"");
   tile("Change since first meet",mb.length>1?(mb[mb.length-1].best>=mb[0].best?"+":"−")+FD(mb[mb.length-1].best-mb[0].best):"–",mb.length>1?"First: "+FT(mb[0].best):"Needs 2 meets",mb.length>1&&mb[mb.length-1].best>mb[0].best);
   const ta=meets.reduce((a,m)=>a+m.att.length,0),tf=meets.reduce((a,m)=>a+m.fouls,0);
-  tile("Foul rate",ta?Math.round(tf/ta*100)+"%":"–",ta?tf+" of "+ta+" attempts":"Enter every attempt");
+  tile("Legal throws",ta?Math.round((ta-tf)/ta*100)+"%":"–",ta?(ta-tf)+" of "+ta+" attempts counted":"Enter every attempt");
   tile("Practice best",pBest===null?"–":FT(pBest),"Full throw, doesn’t count for qualifying");
   const pl=meets.filter(m=>m.place);const bf=pl.length?pl.reduce((a,m)=>m.place<a.place?m:a):null;
   tile("Best finish",bf?ordn(bf.place):"–",pl.length?"Average place "+(Math.round(pl.reduce((a,m)=>a+m.place,0)/pl.length*10)/10)+(pl.length>1?" over "+pl.length+" meets":""):"Enter place after each meet",!!bf&&bf.place<=3);
   const fm=meets.filter(m=>m.finals).length;
   tile("Made finals",meets.length?fm+" of "+meets.length:"–",meets.length?"meets":"Tick Made finals on meet days",meets.length&&fm===meets.length);
   const box=$("pMeets");box.textContent="";
-  if(!meets.length){$("pMeetTake").textContent="";box.appendChild(el("p",{"class":"pempty"},"After a meet, enter every attempt in the meet series on the Log tab and each meet shows up here."))}
+  if(!meets.length){$("pMeetTake").textContent="";box.appendChild(el("p",{"class":"pempty"},"After a meet, enter every attempt in the meet series on the Today tab and each meet shows up here."))}
   else{const allL=meets.flatMap(m=>m.legal);const hi=Math.max(...allL,0),lo=allL.length?Math.min(...allL)-1:0;
     const cons=meets[meets.length-1];const sp=cons.legal.length>1?Math.max(...cons.legal)-Math.min(...cons.legal):null;
     $("pMeetTake").textContent=sp!==null?"Last meet: legal throws within "+FD(sp)+" of each other"+(sp<=1?", a consistent series.":"."):"";
     meets.slice().reverse().forEach((m,ix,arr)=>{const c=el("div",{"class":"mcard"});c.appendChild(el("h4",{},dl(m.k)+(m.best!==null?" · "+FT(m.best):"")+(m.ptxt?" · "+m.ptxt:"")));
-      const pm=meets[meets.indexOf(m)-1];const bits=[m.name];if(m.legal.length)bits.push("avg "+FT(m.legal.reduce((a,v)=>a+v,0)/m.legal.length));if(m.fouls)bits.push(m.fouls+" foul"+(m.fouls>1?"s":""));if(m.finals)bits.push("made finals");if(m.pts)bits.push(m.pts+" team pts");
+      const pm=meets[meets.indexOf(m)-1];const bits=[m.name];if(m.legal.length)bits.push("avg "+FT(m.legal.reduce((a,v)=>a+v,0)/m.legal.length));if(m.fouls)bits.push(m.fouls+" foul"+(m.fouls>1?"s":""));if(m.finals)bits.push("made finals");const ej=norm(data[m.k]).j;if(ej.pgoal)bits.push("goal: "+ej.pgoal+(ej.pdone?" ("+({yes:"did it",partly:"partly",no:"not yet"})[ej.pdone]+")":""));if(m.pts)bits.push(m.pts+" team pts");
       if(pm&&pm.best!==null&&m.best!==null)bits.push((m.best>=pm.best?"+":"−")+FD(m.best-pm.best)+" vs. previous");
       c.appendChild(el("p",{"class":"meta"},bits.join(" · ")));
       let bestShown=false;
@@ -992,31 +1200,35 @@ function drawProgress(){
   const keys=Object.keys(data).filter(hasData).sort();
   const prac=[],meet=[],glide=[];
   keys.forEach(k=>{const e=norm(data[k]),d=parse(k);
-    if(isMeetDay(k)){const v=meetBest(e);if(v!==null)meet.push({x:d,y:v})}
+    if(hasMeetRes(k)){const v=meetBest(e);if(v!==null)meet.push({x:d,y:v})}
     else{const f=pracBest(e),st=pracBest(e,"stand");if(f!==null)prac.push({x:d,y:f});if(f!==null&&st!==null)glide.push({x:d,y:(f-st)*12})}});
   const tt=$("pThrowTake"),bm=meet.length?Math.max(...meet.map(p=>p.y)):null,bp=prac.length?Math.max(...prac.map(p=>p.y)):null;
-  tt.textContent=!prac.length&&!meet.length?"":bm!==null&&goal!==null?(bm>=goal?"Meet best is at or above the goal mark.":"Meet best "+fmt(bm)+", "+fmt(goal-bm)+" from the goal."):"Practice best "+fmt(bp)+". No meet marks yet.";
+  tt.textContent=!prac.length&&!meet.length?"":bm!==null&&goal!==null?(bm>=goal?"Meet best is at or above the goal mark.":"Meet best "+fmt(bm)+". "+fmt(goal-bm)+" to the goal mark."):"Practice best "+fmt(bp)+". No meet marks yet.";
   plot($("pThrow"),[{pts:prac,kind:"prac"},{pts:meet,kind:"meet"}],{goal,minPad:.25,steps:[1/12,2/12,3/12,6/12,1,2,5],fmtY:v=>{const t=Math.round(v*12),f=Math.floor(t/12);return f+"′ "+(t-f*12)+"″"},empty:"Log a best full throw on practice days, or a meet series, to see this chart."});
   const gt=$("pGlideTake");
   if(glide.length>1){const a=glide[0].y,b=glide[glide.length-1].y;gt.textContent=b>a?"The glide is adding more than when you started: "+fmt(b/12)+" now vs. "+fmt(a/12)+".":b<a?"The glide gap has shrunk from "+fmt(a/12)+" to "+fmt(b/12)+". Worth showing the coach.":"The glide gap is holding steady."}else gt.textContent="";
   plot($("pGlide"),[{pts:glide,kind:"prac"}],{minPad:2,steps:[1,2,3,6,12,24],fmtY:v=>Math.round(v)+"″",empty:"Log both a best full throw and a best stand throw on the same practice day."});
   const sb=$("pStr");sb.textContent="";
   Object.keys(TL).forEach(n=>{const ts=testsFor(n);sb.appendChild(el("p",{"class":"take"},n));
-    if(!ts.length){sb.appendChild(el("p",{"class":"pempty"},"No check yet."));return}
+    if(!ts.length){sb.appendChild(el("p",{"class":"pempty"},"No check yet. Next: "+ckTxt(n)+"."));return}
     const mx=Math.max(...ts.map(t=>t.e));
     ts.forEach((t,i)=>{const r=el("div",{"class":"brow"});r.appendChild(el("span",{"class":"d"},md(parse(t.k))));const bar=el("div",{"class":"bar"}),b=el("b",{});b.style.width=Math.round(t.e/mx*100)+"%";bar.appendChild(b);r.appendChild(bar);r.appendChild(el("span",{"class":"v"},"~"+rnd(t.e,5)+" lb"));sb.appendChild(r);
       if(i>0){const df=rnd(t.e,5)-rnd(ts[i-1].e,5);sb.appendChild(el("p",{"class":"chg"},(df>=0?"+":"")+df+" lb estimated max since "+md(parse(ts[i-1].k))))}})});
   const pb=$("pPow");pb.textContent="";const pw=powersAll();
-  if(!pw.length)pb.appendChild(el("p",{"class":"pempty"},"No power check yet. The first one is the week of Dec 14."));
+  if(!pw.length)pb.appendChild(el("p",{"class":"pempty"},"No power check yet. The first one is Tue Dec 15 or Thu Dec 17, on a jump day."));
   [["bj","Broad jump"],["oh","Overhead med ball throw"]].forEach(([f,lab])=>{const rows=pw.filter(t=>t[f]!==null);if(!rows.length)return;pb.appendChild(el("p",{"class":"take"},lab));const mx=Math.max(...rows.map(t=>t[f]));
     rows.forEach(t=>{const r=el("div",{"class":"brow"});r.appendChild(el("span",{"class":"d"},md(parse(t.k))));const bar=el("div",{"class":"bar"}),b=el("b",{});b.style.width=Math.round(t[f]/mx*100)+"%";bar.appendChild(b);r.appendChild(bar);r.appendChild(el("span",{"class":"v"},fmt(t[f]).replace(" ft ","′ ").replace(" in","″")));pb.appendChild(r)})});
+  {const eb=$("pEnj");eb.textContent="";const l=enjList();
+    if(!l.length){$("pEnjTake").textContent="";eb.appendChild(el("p",{"class":"pempty"},"Rate each week on the Today tab from Friday to Sunday."))}
+    else{const f=enjDip();$("pEnjTake").textContent=f||"Average "+(Math.round(l.reduce((a,x)=>a+x.v,0)/l.length*10)/10)+" out of 10 over "+l.length+" week"+(l.length>1?"s":"")+".";
+      l.slice(-8).forEach(x=>{const r=el("div",{"class":"brow"});r.appendChild(el("span",{"class":"d"},"Wk "+md(parse(x.k))));const bar=el("div",{"class":"bar"}),b=el("b",{});b.style.width=x.v*10+"%";bar.appendChild(b);r.appendChild(bar);r.appendChild(el("span",{"class":"v"},x.v+"/10"));eb.appendChild(r)})}}
   const sl=$("pSleep");sl.textContent="";const wk2={};
   keys.forEach(k=>{const v=data[k].j&&data[k].j.sleep;if(v===""||v==null||isNaN(+v))return;const w=key(monday(parse(k)));(wk2[w]=wk2[w]||[]).push(+v)});
   const wks=Object.keys(wk2).sort();
   if(!wks.length){$("pSleepTake").textContent="";sl.appendChild(el("p",{"class":"pempty"},"Log sleep in the journal to see weekly averages."));return}
   let low=0;wks.slice(-8).forEach(w=>{const a=wk2[w].reduce((x,y)=>x+y,0)/wk2[w].length,av=Math.round(a*10)/10;if(av<8)low++;
     const r=el("div",{"class":"brow"});r.appendChild(el("span",{"class":"d"},"Wk "+md(parse(w))));const bar=el("div",{"class":"bar"}),b=el("b",{"class":av<8?"low":""});b.style.width=Math.min(100,Math.round(av/10*100))+"%";bar.appendChild(b);r.appendChild(bar);r.appendChild(el("span",{"class":"v"},av+" h"));sl.appendChild(r)});
-  $("pSleepTake").textContent=low?low+" of the last "+Math.min(8,wks.length)+" weeks averaged under 8 hours (red). Teen athletes do best with about 8 to 10.":"Averaging 8 hours or more every week. Keep it up.";
+  $("pSleepTake").textContent=low?low+" of the last "+Math.min(8,wks.length)+" weeks averaged under 8 hours (gray bars). Teen athletes do best with about 8 to 10; a steady bedtime is the easiest win.":"Averaging 8 hours or more every week. Keep it up.";
 }
 const plots=new Map();
 function plot(box,series,o){plots.set(box,[series,o]);if(!box._ro){box._ro=new ResizeObserver(()=>{const v=plots.get(box);if(v)draw(box,v[0],v[1])});box._ro.observe(box)}draw(box,series,o)}
@@ -1040,14 +1252,53 @@ function draw(box,series,o){const W=box.clientWidth,H=box.clientHeight;box.textC
     pts.forEach(p=>{const cx=X(+p.x),cy=Y(p.y);const sh=s.kind==="meet"?mk("rect",{x:cx-5,y:cy-5,width:10,height:10,fill:c,transform:"rotate(45 "+cx+" "+cy+")"}):mk("circle",{cx,cy,r:4.5,fill:"var(--surface)",stroke:c,"stroke-width":2});
       const ti=document.createElementNS(NS,"title");ti.textContent=md(p.x)+": "+o.fmtY(p.y);sh.appendChild(ti)})});
   box.appendChild(svg)}
-function show(w){
-  ["log","hist","season","prog","tech","gloss","breath","howto"].forEach(x=>{$(x+"View").hidden=x!==w;$("t-"+x).setAttribute("aria-selected",String(x===w))});
-  if(w==="hist")drawHist();if(w==="prog")drawProgress();if(w==="season")drawSeason();if(w==="gloss")drawGloss()}
-["log","hist","season","prog","tech","gloss","breath","howto"].forEach(x=>{$("t-"+x).onclick=()=>show(x)});
+const GR={log:["log"],prog:["prog","hist"],season:["season"],learn:["tech","gloss","breath","howto"]},SUBL={prog:"Charts",hist:"History",tech:"Technique",gloss:"Glossary",breath:"Breathe",howto:"How to use"},lastIn={prog:"prog",learn:"tech"};
+function show(w){const g=Object.keys(GR).find(k=>GR[k].indexOf(w)>-1)||"log";if(lastIn[g])lastIn[g]=w;
+  ["log","hist","season","prog","tech","gloss","breath","howto"].forEach(x=>{$(x+"View").hidden=x!==w});
+  Object.keys(GR).forEach(k=>{const b=$("n-"+k);if(k===g)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  const sn=$("subnav");sn.textContent="";sn.hidden=GR[g].length<2;
+  if(GR[g].length>1)GR[g].forEach(x=>{const b=el("button",{type:"button","aria-pressed":String(x===w)},SUBL[x]);b.onclick=()=>show(x);sn.appendChild(b)});
+  if(w==="hist")drawHist();if(w==="prog")drawProgress();if(w==="season")drawSeason();if(w==="gloss")drawGloss();
+  window.scrollTo(0,0)}
+$("n-log").onclick=()=>show("log");$("n-prog").onclick=()=>show(lastIn.prog);$("n-season").onclick=()=>show("season");$("n-learn").onclick=()=>show(lastIn.learn);
+$("todayBtn").onclick=()=>{sel=new Date(today.getFullYear(),today.getMonth(),today.getDate());wk=monday(sel);show("log");drawAll()};
 document.querySelectorAll(".copyp").forEach(b=>{b.onclick=()=>{const pre=b.previousElementSibling,msg=b.nextElementSibling,t=pre.textContent;
   const fb=()=>{const r=document.createRange();r.selectNodeContents(pre);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);msg.textContent="Text selected. Press and hold to copy."};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>{msg.textContent="Copied. Paste it into the chat, then paste your log."},fb);else fb()}});
 function drawAll(){drawWeek();drawDay()}
+function distW(orig){if(orig._dw)return orig._dw;const foulOk=orig.hasAttribute("data-foul"),id=orig.id||"";
+  orig.type="hidden";const w=el("div",{"class":"dist"});
+  const ft=el("input",{type:"number",min:"0",max:"99",step:"1",inputmode:"numeric",placeholder:"ft","aria-label":(orig.getAttribute("aria-label")||id)+" feet"});
+  const inch=el("input",{type:"number",min:"0",max:"11.75",step:"0.25",inputmode:"decimal",placeholder:"in","aria-label":(orig.getAttribute("aria-label")||id)+" inches"});
+  if(id){ft.id=id+"_ft";const lb=document.querySelector('label[for="'+id+'"]');if(lb)lb.setAttribute("for",ft.id)}
+  w.appendChild(ft);w.appendChild(el("span",{"class":"u"},"ft"));w.appendChild(inch);w.appendChild(el("span",{"class":"u"},"in"));
+  let fb=null;if(foulOk){fb=el("button",{type:"button","class":"fb","aria-pressed":"false"},"Foul");w.appendChild(fb)}
+  const warn=el("div",{"class":"dwarn","aria-live":"polite"});w.appendChild(warn);
+  orig.parentNode.insertBefore(w,orig.nextSibling);
+  const fire=v=>{orig.value=v;orig.dispatchEvent(new Event("input"))};
+  const check=()=>{const f=ft.value,i=inch.value;let m="";if(i!==""&&(+i<0||+i>=12))m="Inches must be 0 to 11.75. 12 inches is a foot.";else if(f!==""&&(+f<3||+f>90))m="Check the feet. That looks unusual for this event.";warn.textContent=m;return !m};
+  const push=()=>{if(fb&&fb.getAttribute("aria-pressed")==="true")return;const f=ft.value,i=inch.value;if(f===""&&i===""){fire("");warn.textContent="";return}if(f===""){warn.textContent="Add the feet too.";return}if(!check())return;fire((f===""?0:+f)+" ft "+(i===""?0:+i)+" in")};
+  ft.oninput=push;inch.oninput=push;
+  if(fb)fb.onclick=()=>{const on=fb.getAttribute("aria-pressed")!=="true";fb.setAttribute("aria-pressed",String(on));w.classList.toggle("isfoul",on);ft.disabled=inch.disabled=on;if(on){ft.value=inch.value="";warn.textContent="";fire("F")}else fire("")};
+  const refresh=()=>{const v=String(orig.value||"").trim(),isF=/^(f|foul|x)$/i.test(v);
+    if(fb){fb.setAttribute("aria-pressed",String(isF));w.classList.toggle("isfoul",isF);ft.disabled=inch.disabled=isF}
+    if(isF||!v){ft.value=inch.value="";warn.textContent="";return}
+    const n=ftIn(v);if(n===null){ft.value=inch.value="";warn.textContent="Couldn’t read “"+v+"”. Re-enter it in feet and inches.";return}
+    const t=Math.round(n*48)/4,F=Math.floor(t/12);ft.value=F;inch.value=t-F*12;warn.textContent=""};
+  orig._dw=refresh;refresh();return refresh}
+document.querySelectorAll("input[data-dist]").forEach(distW);
+function scaleW(o){o.type="hidden";const w=el("div",{"class":"scale","role":"group"});if(o.getAttribute("aria-labelledby"))w.setAttribute("aria-labelledby",o.getAttribute("aria-labelledby"));
+  const bs=[];for(let n=1;n<=10;n++){const b=el("button",{type:"button","aria-pressed":"false"},String(n));b.onclick=()=>{o.value=String(o.value)===String(n)?"":String(n);o.dispatchEvent(new Event("input"));r()};bs.push(b);w.appendChild(b)}
+  o.parentNode.insertBefore(w,o.nextSibling);const r=()=>bs.forEach((b,i)=>b.setAttribute("aria-pressed",String(String(o.value)===String(i+1))));o._sw=r;r()}
+function stepW(o){o.type="hidden";const w=el("div",{"class":"stepper"}),mi=el("button",{type:"button","aria-label":"Less sleep"},"−"),pl=el("button",{type:"button","aria-label":"More sleep"},"+"),out=el("output",{"aria-live":"polite"});
+  const set=v=>{o.value=v===""?"":String(v);o.dispatchEvent(new Event("input"));r()};
+  mi.onclick=()=>{const v=o.value===""?8:Math.max(0,+o.value-0.5);set(v)};pl.onclick=()=>{const v=o.value===""?8:Math.min(14,+o.value+0.5);set(v)};
+  w.appendChild(mi);w.appendChild(out);w.appendChild(pl);o.parentNode.insertBefore(w,o.nextSibling);const r=()=>{out.textContent=o.value===""?"Tap + or −":o.value+" hours"};o._sw=r;r()}
+document.querySelectorAll("input[data-scale]").forEach(scaleW);document.querySelectorAll("input[data-step]").forEach(stepW);
+function refreshScale(){document.querySelectorAll("input[data-scale],input[data-step]").forEach(i=>i._sw&&i._sw())}
+function refreshDist(){document.querySelectorAll("input[data-dist]").forEach(i=>i._dw&&i._dw())}
+function rollDay(){const n=new Date();if(key(n)===key(today))return;const wasToday=key(sel)===key(today);today=n;if(wasToday){sel=new Date(n.getFullYear(),n.getMonth(),n.getDate());wk=monday(sel)}drawAll()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)rollDay()});window.addEventListener("focus",rollDay);setInterval(rollDay,60000);
 drawAll();
 }
 </script>

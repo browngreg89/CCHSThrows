@@ -399,6 +399,7 @@ details.sec>summary .sm.ok::before{content:"✓ ";color:var(--mark)}
     <li><b>Log your throws.</b> On practice days, enter your best full throw and best stand throw; the tracker shows how much the glide adds. On meet days, enter every attempt (F for a foul). Only meet marks count toward the goal on the Season tab.</li>
     <li><b>Fill in the journal</b> after practice: effort, how practice felt, sleep, soreness, one good thing and one thing to fix. It saves as you type.</li>
     <li><b>Filmed today:</b> tick it whenever your throws are on video. A reminder stays on the Today tab until you tick “Sent” for that day, so the coach always sees the clips.</li>
+    <li><b>Uploading videos:</b> tap <i>Upload to the shared video folder</i> under Filmed today. It opens a Google Form: sign in with your Google account, attach the clip from Photos, and submit. Full quality goes straight to the coach’s folder. If the button isn’t there, ask for the link and paste it in the box under Filmed today.</li>
     <li><b>Monthly checks:</b> a strength check box appears on cleans and front squats on Mondays and on bench on Wednesdays, starting Dec 14 and Dec 16. A power check box appears on broad jumps that Tuesday or Thursday. Checks skip themselves near big meets; the Season tab shows the current schedule. Fill them in and the tracker sets your working weights and tracks your power.</li>
     <li><b>Meet days:</b> before warm-up, write one process goal you control (like “stay tall in the glide”). After the meet, tap whether you did it.</li>
     <li><b>Friday to Sunday:</b> rate how much you enjoyed training that week, 1 to 10. It takes one tap.</li>
@@ -1043,8 +1044,15 @@ function updSums(){const p=planFor(sel),e=entry(),mt=meetsOn(key(sel)).length>0;
   const jb=[];if(e.j.effort)jb.push("Effort "+e.j.effort);if(e.j.felt)jb.push((mt?"Meet ":"Practice ")+e.j.felt);if(e.j.sleep)jb.push(e.j.sleep+" h sleep");
   set("smJour",jb.length?jb.join(" · "):"Not logged",jb.length>0)}
 
-function drawVidLink(){const b=$("vidLinkBox");if(!b)return;b.textContent="";const u=sd.vlink||"";
+let SETV="";
+function parseSettings(text){const rows=csvRows(text).map(r=>r.map(c=>String(c).trim()));const hi=rows.findIndex(r=>r.some(c=>c));if(hi<0)return {v:""};
+  const h=rows[hi].map(c=>c.toLowerCase().replace(/[^a-z]/g,"")),si=h.indexOf("setting"),vi=h.indexOf("value");if(si<0||vi<0)return {err:"Settings tab: the first row must have setting and value columns."};
+  let v="";for(let r=hi+1;r<rows.length;r++){const R=rows[r],k=(R[si]||"").toLowerCase().replace(/[^a-z]/g,""),val=R[vi]||"";
+    if(k==="videouploadlink"&&val){if(!/^https:\/\/[^\s]+$/i.test(val))return {err:"Settings tab, row "+(r+1)+": the video upload link must start with https://."};v=val}}
+  return {v}}
+function drawVidLink(){const b=$("vidLinkBox");if(!b)return;b.textContent="";const u=SETV||sd.vlink||"";
   if(u){const a=el("a",{"class":"vbtn",href:u,target:"_blank",rel:"noopener noreferrer"},"Upload to the shared video folder");b.appendChild(a);
+    if(SETV){b.appendChild(el("p",{"class":"wmsg"},"Sign in with your Google account when the form asks. Uploads go straight to the coach’s folder."));return}
     const ch=el("button",{type:"button","class":"vchg"},"Change link");ch.onclick=()=>{sd.vlink="";ssave();drawVidLink()};b.appendChild(ch);return}
   b.appendChild(el("p",{"class":"plan"},"Add the shared Google Drive folder (or upload form) link once and an upload button appears here. It’s saved only on this phone."));
   const r=el("div",{"class":"vrow"}),i=el("input",{type:"url",inputmode:"url",placeholder:"Paste the Google Drive link","aria-label":"Shared video folder link"}),sv=el("button",{type:"button","class":"vchg"},"Save"),m=el("p",{"class":"wmsg"});
@@ -1443,7 +1451,7 @@ function parseMob(text){const rows=csvRows(text).map(r=>r.map(c=>String(c).trim(
     const mv=mi<0?"":(R[mi]||"");if(mv!==""){if(!/^\d+(\.\d+)?$/.test(mv))return {err:"Mobility tab, row "+(r+1)+": minutes should be a number."};mn+= +mv}
     let g=gs.find(x=>x[0]===ar);if(!g){g=[ar,[]];gs.push(g)}g[1].push([nm,R[di]||""])}
   if(!gs.length)return {err:"The Mobility tab has no exercises."};return {list:gs,min:mn}}
-const EXTRA=[{k:"tt:warm",gid:"201",parse:parseWarm,apply:P=>{WARM=P.list;WARMMIN=P.min}},{k:"tt:mob",gid:"202",parse:parseMob,apply:P=>{MOB=P.list;MOBMIN=P.min}},{k:"tt:meets",gid:"205",parse:parseMeets,apply:P=>{SCHED=P.list}},{k:"tt:notes",gid:"206",parse:parseNotes,apply:P=>{NOTES=P.list}},{k:"tt:tech",gid:"204",parse:parseTech,apply:P=>renderTech(P.list)},{k:"tt:gloss",gid:"203",parse:parseGloss,apply:P=>{GLOSS=P.list;const b=document.getElementById("glossList");if(b){b.textContent="";const v=document.getElementById("glossView");if(v&&!v.hidden)drawGloss()}}}];
+const EXTRA=[{k:"tt:warm",gid:"201",parse:parseWarm,apply:P=>{WARM=P.list;WARMMIN=P.min}},{k:"tt:mob",gid:"202",parse:parseMob,apply:P=>{MOB=P.list;MOBMIN=P.min}},{k:"tt:settings",gid:"208",parse:parseSettings,apply:P=>{SETV=P.v;try{drawVidLink()}catch(e){}}},{k:"tt:meets",gid:"205",parse:parseMeets,apply:P=>{SCHED=P.list}},{k:"tt:notes",gid:"206",parse:parseNotes,apply:P=>{NOTES=P.list}},{k:"tt:tech",gid:"204",parse:parseTech,apply:P=>renderTech(P.list)},{k:"tt:gloss",gid:"203",parse:parseGloss,apply:P=>{GLOSS=P.list;const b=document.getElementById("glossList");if(b){b.textContent="";const v=document.getElementById("glossView");if(v&&!v.hidden)drawGloss()}}}];
 const extraErr={};
 function loadExtra(){EXTRA.forEach(x=>{getText(SHEETPUB+"gid="+x.gid+"&single=true&output=csv&t="+Date.now()).then(t=>{const P=x.parse(t);
   if(P.err){extraErr[x.k]=P.err;planLine();return}delete extraErr[x.k];planLine();const c=getLS(x.k,null),ch=!c||c.csv!==t;x.apply(P);setLS(x.k,{csv:t,at:Date.now()});if(ch){drawAll();if(c)toast("Workout plan updated")}}).catch(()=>{})})}

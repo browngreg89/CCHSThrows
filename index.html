@@ -1306,7 +1306,7 @@ $("todayBtn").onclick=()=>{sel=new Date(today.getFullYear(),today.getMonth(),tod
 document.querySelectorAll(".copyp").forEach(b=>{b.onclick=()=>{const pre=b.previousElementSibling,msg=b.nextElementSibling,t=pre.textContent;
   const fb=()=>{const r=document.createRange();r.selectNodeContents(pre);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);msg.textContent="Text selected. Press and hold to copy."};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>{msg.textContent="Copied. Paste it into the chat, then paste your log."},fb);else fb()}});
-function drawAll(){drawWeek();drawDay();drawCoach()}
+function drawAll(){[drawWeek,drawDay,drawCoach].forEach(f=>{try{f()}catch(e){console.error(e)}})}
 function distW(orig){if(orig._dw)return orig._dw;const foulOk=orig.hasAttribute("data-foul"),id=orig.id||"";
   orig.type="hidden";const w=el("div",{"class":"dist"});
   const ft=el("input",{type:"number",min:"0",max:"99",step:"1",inputmode:"numeric",placeholder:"ft","aria-label":(orig.getAttribute("aria-label")||id)+" feet"});
@@ -1444,7 +1444,6 @@ function parseMob(text){const rows=csvRows(text).map(r=>r.map(c=>String(c).trim(
     let g=gs.find(x=>x[0]===ar);if(!g){g=[ar,[]];gs.push(g)}g[1].push([nm,R[di]||""])}
   if(!gs.length)return {err:"The Mobility tab has no exercises."};return {list:gs,min:mn}}
 const EXTRA=[{k:"tt:warm",gid:"201",parse:parseWarm,apply:P=>{WARM=P.list;WARMMIN=P.min}},{k:"tt:mob",gid:"202",parse:parseMob,apply:P=>{MOB=P.list;MOBMIN=P.min}},{k:"tt:meets",gid:"205",parse:parseMeets,apply:P=>{SCHED=P.list}},{k:"tt:notes",gid:"206",parse:parseNotes,apply:P=>{NOTES=P.list}},{k:"tt:tech",gid:"204",parse:parseTech,apply:P=>renderTech(P.list)},{k:"tt:gloss",gid:"203",parse:parseGloss,apply:P=>{GLOSS=P.list;const b=document.getElementById("glossList");if(b){b.textContent="";const v=document.getElementById("glossView");if(v&&!v.hidden)drawGloss()}}}];
-EXTRA.forEach(x=>{const c=getLS(x.k,null);if(c&&c.csv){const P=x.parse(c.csv);if(!P.err)x.apply(P)}});
 const extraErr={};
 function loadExtra(){EXTRA.forEach(x=>{getText(SHEETPUB+"gid="+x.gid+"&single=true&output=csv&t="+Date.now()).then(t=>{const P=x.parse(t);
   if(P.err){extraErr[x.k]=P.err;planLine();return}delete extraErr[x.k];planLine();const c=getLS(x.k,null),ch=!c||c.csv!==t;x.apply(P);setLS(x.k,{csv:t,at:Date.now()});if(ch){drawAll();if(c)toast("Workout plan updated")}}).catch(()=>{})})}
@@ -1519,6 +1518,7 @@ function loadPlan(){if(typeof fetch!=="function")return;const c=getLS("tt:plan",
     if(P.err){planInfo.err=P.err;planLine();return}
     const changed=!c||c.csv!==t||libCh;applyPlan(P);planInfo={src,at:Date.now()};setLS("tt:plan",{csv:t,src,at:Date.now()});planLine();
     if(changed){drawAll();if(c)toast("Workout plan updated")}}).catch(()=>{})}
+EXTRA.forEach(x=>{try{const c=getLS(x.k,null);if(c&&c.csv){const P=x.parse(c.csv);if(!P.err)x.apply(P)}}catch(e){}});
 drawAll();planLine();loadPlan();loadExtra();document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadPlan();loadExtra()}});
 }
 </script>

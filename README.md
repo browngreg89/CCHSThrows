@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36141266/README.md)
 # CCHS Throws
 
 A phone-friendly training tracker for a high school shot putter. Log lifts, throws, meets and recovery in one place, then share a weekly summary with a coach or mentor.
@@ -47,5 +46,15 @@ To change sets, reps or notes, edit the text. Add new exercises at the **end** o
 
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file)
 - `logo.png`: header logo, shown for team spirit only
+- `manifest.webmanifest`: app name, colors and icons for installing on a phone
+- `sw.js`: offline support; pages load from GitHub when there's signal and from a saved copy when there isn't
+- `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`: home screen icons
+- `.nojekyll`: tells GitHub Pages to publish the files as they are
 
 Hosted with GitHub Pages. No build step and nothing to install.
+
+## Installing on an iPhone
+
+Open the site in Safari, tap the Share button, then Add to Home Screen. Always open it from the home screen icon: it works without signal and the log is kept safer than in a regular Safari tab.
+
+If you change any image or icon, change the version in the first lines of `sw.js` (for example `raider-throws-v2`) so phones pick up the new files.

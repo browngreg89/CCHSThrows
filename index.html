@@ -6,9 +6,13 @@
 <meta name="claude:search" content="A phone-friendly weekly training tracker for a high school shot putter. Log practice stand and full throws and full meet series, check off each day’s lifts with last week’s weights shown, tick a mobility checklist, and write a short journal entry with effort, best throw, sleep and notes. A weekly summary can be copied as text for a coach or parent, with backup and restore. Includes a season tab with Massachusetts indoor track state qualifying dates and a goal mark, progress charts for throws, glide gap, strength, power and sleep, technique videos for the glide and rotation, a breathing reference, and a how-to page with prompts for reviewing the log with an AI chat app, in red and navy. A personal tool, not a school-endorsed program.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<link rel="apple-touch-icon" href="logo.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#eef0f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1426" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="logo.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Raider Throws">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
@@ -63,10 +67,20 @@ input[type=text],input[type=number],input[type=date],textarea{width:100%;font:16
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-150%);z-index:30;background:var(--accent);color:var(--accent-ink);padding:8px 16px;border-radius:20px;font:600 14px Barlow,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .2s,opacity .2s;opacity:0;pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1}
 .toast.err{background:var(--mark)}
+.inst{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--mark)}
+.inst img{flex:none;border-radius:10px}
+.inst b{font-size:15px}
+.inst p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.inst button{flex:none;min-width:44px;min-height:44px;margin:-8px -8px 0 auto;border:0;background:none;color:var(--mute);font-size:18px}
 </style>
 <div class="top"><div class="brand"><img src="logo.png" alt="CCHS logo" width="52" height="53"><h1>Raider Throws</h1></div><div class="tr"><button type="button" id="todayBtn" class="todayb" hidden>Today</button><p id="range" class="plan"></p></div></div>
 <div class="subnav" id="subnav" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="inst" id="instBox" hidden>
+  <img src="apple-touch-icon.png" alt="" width="44" height="44">
+  <div><b>Add Raider Throws to your Home Screen</b><p>In Safari, tap the Share button, then <b>Add to Home Screen</b>. It opens like an app, works without signal, and keeps your log safer.</p></div>
+  <button type="button" id="instX" aria-label="Dismiss">✕</button>
+</div>
 
 
 <section id="logView">
@@ -1309,6 +1323,14 @@ function refreshScale(){document.querySelectorAll("input[data-scale],input[data-
 function refreshDist(){document.querySelectorAll("input[data-dist]").forEach(i=>i._dw&&i._dw())}
 function rollDay(){const n=new Date();if(key(n)===key(today))return;const wasToday=key(sel)===key(today);today=n;if(wasToday){sel=new Date(n.getFullYear(),n.getMonth(),n.getDate());wk=monday(sel)}drawAll()}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)rollDay()});window.addEventListener("focus",rollDay);setInterval(rollDay,60000);
+{const inFrame=(()=>{try{return window.top!==window}catch(x){return true}})();
+  const standalone=window.navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  let dis=false;try{dis=localStorage.getItem("tt:instDismissed")==="1"}catch(x){}
+  if(!inFrame&&ios&&!standalone&&!dis)$("instBox").hidden=false;
+  $("instX").onclick=()=>{$("instBox").hidden=true;try{localStorage.setItem("tt:instDismissed","1")}catch(x){}};
+  if(!inFrame&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)return navigator.storage.persist()}).catch(()=>{})}catch(x){}}
 drawAll();
 }
 </script>

@@ -381,6 +381,7 @@ details.sec>summary .sm.ok::before{content:"✓ ";color:var(--mark)}
 .rules li{margin:5px 0}
 </style>
   <h2>How to use the tracker</h2>
+  <p class="note" id="planSrc"></p>
   <p class="warn"><b>Not a school-endorsed program.</b> This tracker is a personal tool, not an official CCHS or MIAA program. Check plan changes with your coach.</p>
   <div class="br"><ol class="steps">
     <li><b>Open it on the same phone and browser every time.</b> Your entries are saved only there. Bookmark the page or add it to your home screen.</li>
@@ -599,17 +600,7 @@ Based on the log, is my progress on track? What two or three things in training 
 const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const FULL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const PLAN={
-1:{t:"Day 1: Cleans + front squats",n:"Do cleans before throwing if the coach allows it. Drop to 6 sets of 3 if lifting after practice.",lift:true,
- l:[["Warm-up mobility","5 min, then light clean reps"],["Cleans","8 x 3, moderate weight, fast and clean"],["Front squats","5 x 5"]]},
-2:{t:"Practice day + jumps + grip",n:"Team practice. At home: 10 minutes of mobility, jumps, then grip work last. Quality over quantity: every jump fresh and explosive. Skip the jumps if legs are heavy. Stop any grip exercise that causes finger or wrist pain.",l:[["Team practice","Shot put technique and throws"],["Broad jumps","3 x 3 standing broad jumps, full rest. Stick each landing","Notes, e.g. best jump 8 ft 2 in"],["Box jumps","3 x 3 onto a sturdy box or bench, step down. Full rest","Notes, e.g. 24 in box"],["Dead hangs","3 x 20 to 30 sec from a pull-up bar, full grip","Notes, e.g. 30, 25, 25 sec"],["Fingertip push-ups","3 x 5 on the fingertips, on knees or against a wall to start","Notes, e.g. 5, 5, 4 on knees"]]},
-3:{t:"Day 2: Bench",n:"Add weight only when every rep is clean.",lift:true,
- l:[["Bench press","5 x 5"],["Incline bench","3 x 8"],["Dumbbell rows","3 x 10"],["Dumbbell shoulder press","3 x 10"],["Chest-supported rows","3 x 10, squeeze the shoulder blades at the top"],["Face pulls","3 x 15 with a band or cable, light and controlled"]]},
-4:{t:"Practice day + jumps + grip",n:"Team practice. Light mobility afterward, jumps, then grip work last. Quality over quantity: every jump fresh and explosive. Skip the jumps if legs are heavy. Stop any grip exercise that causes finger or wrist pain.",l:[["Team practice","Shot put technique and throws"],["Broad jumps","3 x 3 standing broad jumps, full rest. Stick each landing","Notes, e.g. best jump 8 ft 2 in"],["Box jumps","3 x 3 onto a sturdy box or bench, step down. Full rest","Notes, e.g. 24 in box"],["Farmer carries","3 x 30 yd with heavy dumbbells or kettlebells, stand tall","Notes, e.g. 50 lb each hand"],["Plate pinches","3 x 20 sec, two smooth plates pinched together (or squeeze a tennis ball)","Notes, e.g. two 10 lb plates"]]},
-5:{t:"Day 3: Kettlebell + med ball",n:"Move fast and keep every rep crisp. No pull-ups to failure.",lift:true,
- l:[["KB swings","4 x 12"],["KB cleans","3 x 6 each side"],["KB presses","3 x 6 each side"],["Goblet squats","3 x 8"],["Lunges","3 x 8 each side"],["Pull-ups (or rows if no bar)","3 x max"],["Med ball rotational throws","3 x 5"],["Med ball overhead throws","3 x 5"]]},
-6:{t:"Light work",n:"Easy throws and light cardio.",l:[["Optional throws","Easy throws, log distances in the journal","-"]]},
-0:{t:"Rest day",n:"Sleep, eat, and recover. Mobility is optional.",l:[]}};
+let PLAN={0:{t:"Rest day",n:"Sleep, eat, and recover. Mobility is optional.",l:[]},1:{t:"Day 1: Cleans + front squats",n:"Do cleans before throwing if the coach allows it. Drop to 6 sets of 3 if lifting after practice.",lift:true,l:[["Warm-up mobility","5 min, then light clean reps","","warmup-mobility","other"],["Cleans","8 x 3, moderate weight, fast and clean","","clean","lift"],["Front squats","5 x 5","","front-squat","lift"]]},2:{t:"Practice day + jumps + grip",n:"Team practice. At home: 10 minutes of mobility, jumps, then grip work last. Quality over quantity: every jump fresh and explosive. Skip the jumps if legs are heavy. Stop any grip exercise that causes finger or wrist pain.",l:[["Team practice","Shot put technique and throws","","practice","practice"],["Broad jumps","3 x 3 standing broad jumps, full rest. Stick each landing","Notes, e.g. best jump 8 ft 2 in","broad-jump","jump"],["Box jumps","3 x 3 onto a sturdy box or bench, step down. Full rest","Notes, e.g. 24 in box","box-jump","jump"],["Dead hangs","3 x 20 to 30 sec from a pull-up bar, full grip","Notes, e.g. 30, 25, 25 sec","dead-hang","grip"],["Fingertip push-ups","3 x 5 on the fingertips, on knees or against a wall to start","Notes, e.g. 5, 5, 4 on knees","fingertip-pushup","grip"]]},3:{t:"Day 2: Bench",n:"Add weight only when every rep is clean.",lift:true,l:[["Bench press","5 x 5","","bench","lift"],["Incline bench","3 x 8","","incline-bench","lift"],["Dumbbell rows","3 x 10","","db-row","lift"],["Dumbbell shoulder press","3 x 10","","db-press","lift"],["Chest-supported rows","3 x 10, squeeze the shoulder blades at the top","","cs-row","lift"],["Face pulls","3 x 15 with a band or cable, light and controlled","","face-pull","lift"]]},4:{t:"Practice day + jumps + grip",n:"Team practice. Light mobility afterward, jumps, then grip work last. Quality over quantity: every jump fresh and explosive. Skip the jumps if legs are heavy. Stop any grip exercise that causes finger or wrist pain.",l:[["Team practice","Shot put technique and throws","","practice","practice"],["Broad jumps","3 x 3 standing broad jumps, full rest. Stick each landing","Notes, e.g. best jump 8 ft 2 in","broad-jump","jump"],["Box jumps","3 x 3 onto a sturdy box or bench, step down. Full rest","Notes, e.g. 24 in box","box-jump","jump"],["Farmer carries","3 x 30 yd with heavy dumbbells or kettlebells, stand tall","Notes, e.g. 50 lb each hand","farmer-carry","grip"],["Plate pinches","3 x 20 sec, two smooth plates pinched together (or squeeze a tennis ball)","Notes, e.g. two 10 lb plates","plate-pinch","grip"]]},5:{t:"Day 3: Kettlebell + med ball",n:"Move fast and keep every rep crisp. No pull-ups to failure.",lift:true,l:[["KB swings","4 x 12","","kb-swing","lift"],["KB cleans","3 x 6 each side","","kb-clean","lift"],["KB presses","3 x 6 each side","","kb-press","lift"],["Goblet squats","3 x 8","","goblet-squat","lift"],["Lunges","3 x 8 each side","","lunge","lift"],["Pull-ups (or rows if no bar)","3 x max","","pullup","lift"],["Med ball rotational throws","3 x 5","","mb-rotational","lift"],["Med ball overhead throws","3 x 5","","mb-overhead","lift"]]},6:{t:"Light work",n:"Easy throws and light cardio.",l:[["Optional throws","Easy throws, log distances in the journal","-","easy-throws","other"]]}};
 const MOB=[["Hips",[["90/90 hip switches","10 reps"],["Deep squat hold","30 sec"],["Hip flexor stretch","30 sec per side"],["Leg swings","10 per leg"]]],
 ["Thoracic spine and twists",[["Open book","8 per side"],["Thread the needle","8 per side"],["Spinal twist","30 sec per side"],["Cat-cow","10 slow reps"]]],
 ["Shoulders",[["Wall slides","10 reps"],["Band pull-aparts or arm circles","15 reps"],["Doorway chest stretch","30 sec per side"],["Cross-body shoulder stretch","30 sec per side"]]],
@@ -739,15 +730,13 @@ function isOn(m){const o=sd.on||{},k=m[0]+"|"+m[1];return k in o?!!o[k]:m[3]!==f
 function meetsOn(k){return SCHED.concat(sd.meets||[]).filter(m=>m[0]===k&&isOn(m)).map(m=>m[1])}
 function isBig(m){const b=sd.big||{},k=m[0]+"|"+m[1];return k in b?!!b[k]:m[2]===true}
 function bigOn(k){return SCHED.concat(sd.meets||[]).filter(m=>m[0]===k&&isOn(m)&&isBig(m)).map(m=>m[1])}
-const SPRINT=[["Warm-up jog and drills","10 min: easy jog, leg swings, A-skips, high knees, butt kicks"],
- ["Accelerations","6 x 20 yd from a standing start. Walk back, full rest between","Notes, e.g. 6 done, felt quick"],
- ["Standing broad jumps","3 x 3, full rest. Stick each landing","Notes, e.g. best jump 8 ft"],
- ["Flying sprints","3 x 20 yd at about 90% after a 15 yd build-up, 2 min rest","Notes, e.g. 3 done"],
- ["Cool-down","5 min walk, then hamstring and hip flexor stretches","-"]];
+let SPRINT=[["Warm-up jog and drills","10 min: easy jog, leg swings, A-skips, high knees, butt kicks","","sp-warmup","speed"],["Accelerations","6 x 20 yd from a standing start. Walk back, full rest between","Notes, e.g. 6 done, felt quick","accel","speed"],["Standing broad jumps","3 x 3, full rest. Stick each landing","Notes, e.g. best jump 8 ft","sp-broad-jump","speed"],["Flying sprints","3 x 20 yd at about 90% after a 15 yd build-up, 2 min rest","Notes, e.g. 3 done","flying-sprint","speed"],["Cool-down","5 min walk, then hamstring and hip flexor stretches","-","cool-down","speed"]];
 const SPN=SPRINT.map(x=>x[0]);
 const GRIP=["Dead hangs","Fingertip push-ups","Farmer carries","Plate pinches"];
 const SPNOTE=" Optional speed session: do it Saturday or Sunday, not both, and only if legs feel fresh. If they’re heavy, swap in 15 to 20 minutes of easy jogging or biking. In the cold, warm up longer and stay off icy ground. Stop if a hamstring tightens.";
-function sprintDone(k){const e=data[k];if(!e||!e.done)return false;return Object.keys(e.done).some(a=>e.done[a]&&a[0]==="e"&&+a.slice(2)>=1)}
+function sprintDone(k){const e=data[k];if(!e||!e.done)return false;return SPRINT.some(x=>e.done[K(x)])}
+function K(x){return "x:"+x[3]}
+function rw(x,d){const y=x.slice();y[1]=d;return y}
 const MIN={"Warm-up mobility":10,"Cleans":20,"Front squats":15,
  "Bench press":15,"Incline bench":8,"Dumbbell rows":8,"Dumbbell shoulder press":7,"Chest-supported rows":7,"Face pulls":5,
  "KB swings":6,"KB cleans":6,"KB presses":6,"Goblet squats":5,"Lunges":6,"Pull-ups (or rows if no bar)":5,"Med ball rotational throws":5,"Med ball overhead throws":4,
@@ -759,10 +748,12 @@ const TESTW=["2026-12-14","2027-01-04","2027-02-01"],PEAK="2027-02-01";
 const TL={"Cleans":{pct:.72,step:5,reps:3,sets:8,how:"Work up to your best triple with perfect technique. Jumps of 10 to 20 lb, stop the moment the catch or bar speed slips. Then do 4 x 3 at the working weight shown."},
  "Front squats":{pct:.75,step:5,reps:5,sets:5,how:"Work up to your best set of 5, stopping with 1 to 2 reps still in the tank. Safety bars or a spotter. Then 2 x 5 at the working weight shown."},
  "Bench press":{pct:.75,step:2.5,reps:5,sets:5,how:"Work up to your best set of 5, stopping with 1 to 2 reps still in the tank. Spotter required. Then 2 x 5 at the working weight shown."}};
+const TLID={clean:"Cleans","front-squat":"Front squats",bench:"Bench press"};
+function tnOf(x){return TLID[x[3]]||(TL[x[0]]?x[0]:null)}
 function rnd(v,st){return Math.round(v/st)*st}
 function e1(w,r){return w*(1+r/30)}
 function testsFor(n){return Object.keys(data).sort().map(k=>{const e=data[k],t=e&&e.t&&e.t[n];if(!t||!(+t.w>0)||!(+t.r>0))return null;return {k,w:+t.w,r:+t.r,e:e1(+t.w,+t.r)}}).filter(Boolean)}
-function checkDay(n){return n==="Bench press"?3:1}
+function checkDay(n){for(let d=1;d<=5;d++)if(PLAN[d]&&PLAN[d].l.some(x=>tnOf(x)===n))return d;return n==="Bench press"?3:1}
 function bigNear(d){for(let i=1;i<=10;i++){const x=new Date(d);x.setDate(x.getDate()+i);const b=bigOn(key(x));if(b.length)return {d:x,n:b[0]}}return null}
 function conflict(d){const b=bigNear(d);if(b)return {d:b.d,why:"big meet"};const t=new Date(d);t.setDate(t.getDate()+1);if(meetsOn(key(d)).length)return {d:new Date(d),why:"meet"};if(meetsOn(key(t)).length)return {d:t,why:"meet"};return null}
 function checkDates(n){return TESTW.map(w=>{const d=parse(w);d.setDate(d.getDate()+checkDay(n)-1);const f=new Date(d);f.setDate(f.getDate()+7);
@@ -797,23 +788,23 @@ function lbNum(v){const m=String(v||"").match(/^\s*(\d+(?:\.\d+)?)/);return m?+m
 function wTxt(n,v){if(!v)return "";return LBH[n]&&/^\s*\d+(\.\d+)?\s*$/.test(v)?v+" lb ("+LBH[n]+")":v}
 function halfSets(s){return s.replace(/^(\d+) x (\S+)/,(m,n,r)=>Math.ceil(+n/2)+" x "+(r==="max"?"a few short of max":r))}
 function planFor(d){
-  if(meetsOn(key(d)).length)return {t:"Meet day",n:"",l:[["Meet","Log every attempt in the meet series below. No lifting, jumps or grip work today."]]};
+  if(meetsOn(key(d)).length)return {t:"Meet day",n:"",l:[["Meet","Log every attempt in the meet series below. No lifting, jumps or grip work today.","-","meet","other"]]};
   let p=PLAN[d.getDay()];const tm=new Date(d);tm.setDate(tm.getDate()+1);
   let mn=meetsOn(key(tm)),lead=bigOn(key(tm)).length?"Big meet tomorrow: ":"Meet tomorrow: ";
   if(!mn.length){const t2=new Date(d);t2.setDate(t2.getDate()+2);mn=bigOn(key(t2));lead="Big meet in 2 days: "}
-  if(d.getDay()===6)p={t:"Light work + optional speed",n:"No meet on the schedule today. Easy throws are fine."+SPNOTE,l:[["Optional throws","Easy throws, log distances in the journal","-"]].concat(SPRINT)};
+  if(d.getDay()===6)p={t:"Light work + optional speed",n:"No meet on the schedule today. Easy throws are fine."+SPNOTE,l:[["Optional throws","Easy throws, log distances in the journal","-","easy-throws","other"]].concat(SPRINT)};
   if(d.getDay()===0){const sat=new Date(d);sat.setDate(sat.getDate()-1);const sk=key(sat);
     if(meetsOn(sk).length)p={t:"Rest day",n:"Meet yesterday. Sleep, eat and recover. No speed work today.",l:[]};
     else if(sprintDone(sk))p={t:"Rest day",n:"Speed session done yesterday. Sleep, eat and recover.",l:[]};
     else p={t:"Rest day or optional speed",n:"Rest is fine."+SPNOTE.replace("Saturday or Sunday, not both","today only if you skipped it Saturday"),l:SPRINT}}
-  if(isDeload(d)&&p.l.length&&(p.lift||p.l.some(x=>x[0]==="Box jumps")))p={t:p.t+" (deload)",lift:p.lift,deload:true,
+  if(isDeload(d)&&p.l.length&&(p.lift||p.l.some(x=>x[4]==="jump"||x[4]==="grip")))p={t:p.t+" (deload)",lift:p.lift,deload:true,
     n:(p.lift?"Deload week: same sets and reps, weights about 20% lighter. Move the bar fast and clean. ":"Deload week: jumps and grip work cut to 2 sets. ")+p.n,
-    l:p.lift?p.l:p.l.map(x=>x[0]==="Broad jumps"||x[0]==="Box jumps"||GRIP.indexOf(x[0])>-1?[x[0],x[1].replace(/^3 x/,"2 x"),x[2]]:x)};
+    l:p.lift?p.l:p.l.map(x=>x[4]==="jump"||x[4]==="grip"?rw(x,x[1].replace(/^(\d+) x/,(m,n)=>(+n>1?+n-1:+n)+" x")):x)};
   if(!mn.length||!p.l.length)return p;
   if(d.getDay()===0||d.getDay()===6)return {t:"Rest or easy throws",n:lead+mn.join("; ")+". Rest, or a few easy throws. No speed work today.",l:d.getDay()===6?[p.l[0]]:[]};
   return {t:p.t.replace(" + jumps + grip","").replace(" (deload)","")+" (light, technique focus)",lift:p.lift,light:true,
     n:lead+mn.join("; ")+". Light technical day: about half the sets, moderate weight, every rep crisp. Nothing heavy, no jumps or grip work (fresh fingers for the shot), nothing to failure. At practice, short sharp throws on the coach’s cue, not a high-volume session.",
-    l:p.l.filter(x=>x[0]!=="Broad jumps"&&x[0]!=="Box jumps"&&GRIP.indexOf(x[0])<0&&SPN.indexOf(x[0])<0).map(x=>x[0]==="Team practice"?[x[0],"Technique and a few crisp throws, ask the coach about volume"]:[x[0],halfSets(x[1].replace(", moderate weight, fast and clean",", light, fast and clean")),x[2]])}}
+    l:p.l.filter(x=>x[4]!=="jump"&&x[4]!=="grip"&&x[4]!=="speed").map(x=>x[4]==="practice"?rw(x,"Technique and a few crisp throws, ask the coach about volume"):rw(x,halfSets(x[1].replace(", moderate weight, fast and clean",", light, fast and clean"))))}}
 function weekDays(w){return [0,1,2,3,4,5,6].map(i=>{const d=new Date(w);d.setDate(w.getDate()+i);return d})}
 
 function ftIn(s){const m=String(s||"").match(/(\d+(?:\.\d+)?)[^\d]*(\d+(?:\.\d+)?)?/);if(!m)return null;const f=+m[1],i=+(m[2]||0);if(f<5||f>90||i>=12.01)return null;return f+i/12}
@@ -830,7 +821,7 @@ function series(e){return ["a1","a2","a3","a4","a5","a6"].map(f=>String(e.j[f]||
 function weekStats(w){
   let lifts=0,mob=0,best=null,mbest=null,sbest=null,sl=[],ef=[];
   weekDays(w).forEach(d=>{const k=key(d),e=data[k];if(!e)return;norm(e);
-    if(PLAN[d.getDay()].lift&&Object.keys(e.done).some(a=>a[0]==="e"&&e.done[a]))lifts++;
+    {const pl=planFor(d);if(pl.lift&&pl.l.some(x=>e.done[K(x)]))lifts++}
     if(Object.keys(e.done).some(a=>a[0]==="m"&&e.done[a]))mob++;
     if(hasMeetRes(k)){const t=meetBest(e);if(t!==null&&(mbest===null||t>mbest))mbest=t}
     else{const t=pracBest(e),st=pracBest(e,"stand");if(t!==null&&(best===null||t>best))best=t;if(st!==null&&(sbest===null||st>sbest))sbest=st}
@@ -841,8 +832,8 @@ function weekStats(w){
 
 function lastWeights(id,name){
   const cur=key(sel),dow=sel.getDay();
-  const ks=Object.keys(data).filter(k=>k<cur&&parse(k).getDay()===dow&&!isDeload(parse(k))).sort().reverse();
-  for(const k of ks){const e=norm(data[k]);if(e.w[id])return [k,e.w[id]]}
+  const ks=Object.keys(data).filter(k=>k<cur&&!isDeload(parse(k))).sort().reverse();
+  for(const k of ks.filter(k=>parse(k).getDay()===dow).concat(ks)){const e=norm(data[k]);if(e.w[id])return [k,e.w[id]]}
   return null}
 
 function drawWeek(){
@@ -881,21 +872,21 @@ function drawDay(){
   $("dayNote").textContent=p.n;
   const L=$("lifts");L.textContent="";
   p.l.forEach((x,i)=>{
-    const id="ex"+i,card=el("div",{"class":"ex"+(e.done[id]?" done":"")}),row=el("div",{"class":"row"});
+    const id=K(x),tn=tnOf(x),card=el("div",{"class":"ex"+(e.done[id]?" done":"")}),row=el("div",{"class":"row"});
     const cb=el("input",{type:"checkbox",id:id});cb.checked=!!e.done[id];
     const lab=el("label",{"for":id},x[0]),sm=el("small",{},x[1]);
     const mi=mins(x[0],p.light);if(mi){sm.appendChild(document.createTextNode(" · "));sm.appendChild(el("span",{"class":"mins"},"about "+mi+" min"))}
     lab.appendChild(sm);
     cb.onchange=()=>{entry().done[id]=cb.checked;card.className="ex"+(cb.checked?" done":"");persist();drawWeek()};
     row.appendChild(cb);row.appendChild(lab);card.appendChild(row);
-    if(x[2]!=="-"&&x[0]!=="Team practice"&&x[0].indexOf("Meet")!==0&&x[0].indexOf("Warm-up")!==0){
+    if(x[2]!=="-"&&x[4]!=="practice"&&x[3]!=="meet"&&x[0].indexOf("Warm-up")!==0){
       const isLb=!!LBH[x[0]]&&!x[2];let inp;
       if(isLb){const wr=el("div",{"class":"wt"});inp=el("input",{type:"number",inputmode:"decimal",min:"0",step:"2.5","aria-label":x[0]+" weight in pounds, "+LBH[x[0]],placeholder:"–"});
         const raw=e.w[id]||"",num=lbNum(raw);inp.value=num===null?"":num;
         inp.oninput=()=>{entry().w[id]=inp.value;persist();drawWeek()};
         wr.appendChild(inp);wr.appendChild(el("span",{},"lb · "+LBH[x[0]]));card.appendChild(wr);
         if(raw&&String(num)!==String(raw).trim())card.appendChild(el("div",{"class":"last"},"Logged earlier as: "+raw));
-        const win=winFor(x[0],id,p);if(win){const wb=el("div",{"class":"win"}),hd=el("div",{"class":"wh"});hd.appendChild(el("span",{},"Target window"));hd.appendChild(el("b",{},win.lo===win.hi?win.lo+" lb":win.lo+"–"+win.hi+" lb"));wb.appendChild(hd);
+        const win=winFor(tn||x[0],id,p);if(win){const wb=el("div",{"class":"win"}),hd=el("div",{"class":"wh"});hd.appendChild(el("span",{},"Target window"));hd.appendChild(el("b",{},win.lo===win.hi?win.lo+" lb":win.lo+"–"+win.hi+" lb"));wb.appendChild(hd);
           const tr=el("div",{"class":"wtrack"}),band=el("i",{"class":"wband"}),mk=el("i",{"class":"wmark"});tr.appendChild(band);tr.appendChild(mk);wb.appendChild(tr);const msg=el("p",{"class":"wmsg"});wb.appendChild(msg);
           const a=Math.max(0,win.lo-Math.max(10,win.hi*.12)),z=win.hi+Math.max(10,win.hi*.12),pc=v=>Math.max(0,Math.min(100,(v-a)/(z-a)*100));
           band.style.left=pc(win.lo)+"%";band.style.width=Math.max(2,pc(win.hi)-pc(win.lo))+"%";
@@ -919,7 +910,7 @@ function drawDay(){
         if(!p.deload||!p.lift||mm){const c=el("button",{type:"button","aria-label":(mm?"Use 80% of last full week for ":"Use last time’s entry for ")+x[0]},mm?"Use 80%":"Use");
         c.onclick=()=>{inp.value=fill;entry().w[id]=fill;persist();drawWeek()};
         d.appendChild(c)}card.appendChild(d)}}
-    if(x[0]==="Broad jumps"&&!p.light&&!p.deload&&(powerDue(sel)||e.p.bj||e.p.oh)){
+    if(x[3]==="broad-jump"&&!p.light&&!p.deload&&(powerDue(sel)||e.p.bj||e.p.oh)){
       const tb=el("div",{"class":"tbox"});tb.appendChild(el("b",{},"Monthly power check"));
       tb.appendChild(el("p",{},"After warming up: 3 standing broad jumps and 3 backward overhead med ball throws (back to the landing area, swing the ball between the legs, throw it up and back over your head). Record the best of each. Use the same ball weight every month. Same rules as the jumps: fresh legs, full rest."));
       const g=el("div",{"class":"grid"});
@@ -934,33 +925,33 @@ function drawDay(){
         const bits=[];if(cur.bj!==null)bits.push("Broad jump "+fmt(cur.bj)+(prev?chg(cur.bj,prev.bj):""));if(cur.oh!==null)bits.push("Overhead throw "+fmt(cur.oh)+(prev?chg(cur.oh,prev.oh):""));
         rl.textContent=bits.join(". ")+(prev&&prev.mb&&cur.mb&&prev.mb!==cur.mb?". Different ball weight from last time, so the throws don’t compare.":"")}
       pres();card.appendChild(tb)}
-    const TLn=TL[x[0]];
+    const TLn=tn?TL[tn]:null;
     if(TLn&&p.lift){
-      if(!p.light&&!p.deload&&(testDue(x[0],sel)||(e.t[x[0]]&&+e.t[x[0]].w>0))){
+      if(!p.light&&!p.deload&&(testDue(tn,sel)||(e.t[tn]&&+e.t[tn].w>0))){
         const tb=el("div",{"class":"tbox"});tb.appendChild(el("b",{},"Monthly strength check"));
         tb.appendChild(el("p",{},TLn.how+(key(monday(sel))===PEAK||key(monday(sel))>PEAK?" February is peak season: only test if the coach agrees and no championship is within 10 days.":"")));
-        const g=el("div",{"class":"grid"});const cur=e.t[x[0]]||{};
-        const mk=(lab,f,ph)=>{const wv=el("div",{}),lb=el("label",{},lab),inp2=el("input",{type:"number",inputmode:"decimal",min:"0",placeholder:ph,"aria-label":x[0]+" check "+lab});inp2.value=cur[f]||"";
-          inp2.oninput=()=>{const en=entry();en.t[x[0]]=en.t[x[0]]||{};en.t[x[0]][f]=inp2.value;persist();drawWeek();res()};wv.appendChild(lb);wv.appendChild(inp2);return wv};
+        const g=el("div",{"class":"grid"});const cur=e.t[tn]||{};
+        const mk=(lab,f,ph)=>{const wv=el("div",{}),lb=el("label",{},lab),inp2=el("input",{type:"number",inputmode:"decimal",min:"0",placeholder:ph,"aria-label":tn+" check "+lab});inp2.value=cur[f]||"";
+          inp2.oninput=()=>{const en=entry();en.t[tn]=en.t[tn]||{};en.t[tn][f]=inp2.value;persist();drawWeek();res()};wv.appendChild(lb);wv.appendChild(inp2);return wv};
         g.appendChild(mk("Best set: weight (lb)","w","e.g. 135"));g.appendChild(mk("Reps in that set","r",String(TLn.reps)));tb.appendChild(g);
         const rl=el("p",{"class":"tres"});tb.appendChild(rl);
-        function res(){const tg=target(x[0],sel),c=entry().t[x[0]]||{};rl.textContent=(+c.w>0&&+c.r>0&&tg)?"Estimated max about "+tg.est+" lb. Working weight from here: "+tg.w+" lb"+(tg.drop?". That’s lower than last month, so weights hold at last month’s level. Check sleep and soreness.":"."):"Not a max-out. Coach present, and skip it if sore, sick, or a meet is within 2 days."}
+        function res(){const tg=target(tn,sel),c=entry().t[tn]||{};rl.textContent=(+c.w>0&&+c.r>0&&tg)?"Estimated max about "+tg.est+" lb. Working weight from here: "+tg.w+" lb"+(tg.drop?". That’s lower than last month, so weights hold at last month’s level. Check sleep and soreness.":"."):"Not a max-out. Coach present, and skip it if sore, sick, or a meet is within 2 days."}
         res();card.appendChild(tb)}
-      const tg=target(x[0],sel);
+      const tg=target(tn,sel);
       if(tg){const tl=el("div",{"class":"last"},"Target: "+tg.w+" lb x "+TLn.reps+(tg.dl?" (deload, 80%)":p.light?" (or a bit lighter today)":tg.wks?" (+"+(tg.wks*TLn.step)+" lb since the "+md(parse(tg.t.k))+" check, only if every rep last week was clean; otherwise repeat)":" (from the "+md(parse(tg.t.k))+" check)"));
-        const ub=el("button",{type:"button","aria-label":"Use target weight for "+x[0]},"Use target");const tToday=e.t[x[0]]&&+e.t[x[0]].w>0,fillT=String(tg.w);
+        const ub=el("button",{type:"button","aria-label":"Use target weight for "+tn},"Use target");const tToday=e.t[tn]&&+e.t[tn].w>0,fillT=String(tg.w);
         ub.onclick=()=>{const ip=card.querySelector('.wt input');if(ip){ip.value=fillT;entry().w[id]=fillT;persist();drawWeek()}};tl.appendChild(ub);
-        if(tToday)tl.appendChild(document.createTextNode(" Today: "+(x[0]==="Cleans"?4:2)+" sets after the check."));card.appendChild(tl);
+        if(tToday)tl.appendChild(document.createTextNode(" Today: "+(tn==="Cleans"?4:2)+" sets after the check."));card.appendChild(tl);
         const ip0=card.querySelector('.wt input');if(ip0&&!ip0.value)ip0.placeholder=fillT}
-      else if(!testsFor(x[0]).length)card.appendChild(el("div",{"class":"last"},"A target weight appears after your first strength check on "+ckTxt(x[0])+"."))}
+      else if(!testsFor(tn).length)card.appendChild(el("div",{"class":"last"},"A target weight appears after your first strength check on "+ckTxt(tn)+"."))}
     L.appendChild(card)});
-  if(!p.light&&!p.deload&&p.l.some(x=>x[0]==="Broad jumps")&&powerDue(sel))$("dayNote").textContent="Power check week: see the box on broad jumps. "+p.n;
-  if(p.lift&&!p.light&&!p.deload&&Object.keys(TL).some(n=>p.l.some(x=>x[0]===n)&&testDue(n,sel)))$("dayNote").textContent="Strength check week: see the check box on "+p.l.filter(x=>TL[x[0]]).map(x=>x[0].toLowerCase()).join(" and ")+". "+p.n;
+  if(!p.light&&!p.deload&&p.l.some(x=>x[3]==="broad-jump")&&powerDue(sel))$("dayNote").textContent="Power check week: see the box on broad jumps. "+p.n;
+  if(p.lift&&!p.light&&!p.deload&&Object.keys(TL).some(n=>p.l.some(x=>tnOf(x)===n)&&testDue(n,sel)))$("dayNote").textContent="Strength check week: see the check box on "+p.l.filter(x=>tnOf(x)).map(x=>x[0].toLowerCase()).join(" and ")+". "+p.n;
   if(!p.l.length)L.appendChild(el("p",{"class":"plan"},"Nothing planned. Rest up."));
-  const tot0=p.l.reduce((s,x)=>s+mins(x[0],p.light),0)+(p.l.some(x=>x[0]==="Box jumps")?MIN.Mobility:0),dt=$("dayTime");dt.textContent="";
+  const tot0=p.l.reduce((s,x)=>s+mins(x[0],p.light),0)+(p.l.some(x=>x[4]==="jump")?MIN.Mobility:0),dt=$("dayTime");dt.textContent="";
   if(tot0){const lift=p.lift||p.light;
-    dt.textContent=(lift?"Lift total: ":p.l.some(x=>x[0]==="Box jumps")?"At home: ":"Session total: ")+"about "+tot0+" min";
-    dt.appendChild(el("span",{},lift?"Includes rest between sets and warm-up sets. Add 5 to 10 minutes if the weight room is busy.":p.l.some(x=>x[0]==="Box jumps")?"10 minutes of mobility, jumps and grip work, after team practice.":"Includes warm-up, full rest between sprints, and cool-down."))}
+    dt.textContent=(lift?"Lift total: ":p.l.some(x=>x[4]==="jump")?"At home: ":"Session total: ")+"about "+tot0+" min";
+    dt.appendChild(el("span",{},lift?"Includes rest between sets and warm-up sets. Add 5 to 10 minutes if the weight room is busy.":p.l.some(x=>x[4]==="jump")?"10 minutes of mobility, jumps and grip work, after team practice.":"Includes warm-up, full rest between sprints, and cool-down."))}
   const m=$("mobBody");m.textContent="";let tot=0;const isMeetD=meetsOn(key(sel)).length>0;
   if(isMeetD)m.appendChild(el("p",{"class":"plan"},"Do this after your last throw, not before. Hold each stretch about 30 seconds and breathe slowly. Before throwing, stick to the dynamic moves in the meet warm-up; long stretch holds right before an explosive event can take some pop out of the muscles."));
   function count(){const e2=entry();let g=0;MOB.forEach((gr,a)=>gr[1].forEach((x,b)=>{if(e2.done["m"+a+"_"+b])g++}));$("mobSum").textContent=(isMeetD?"After the meet: cool-down mobility (":"Mobility checklist (")+g+"/"+tot+") · about "+MIN.Mobility+" min"}
@@ -1013,14 +1004,14 @@ function drawDay(){
     pg.oninput=()=>{entry().j.pgoal=pg.value;persist();drawWeek()};
     const pd=$("pdone");const paintPD=()=>pd.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(entry().j.pdone===b.dataset.v)));
     pd.querySelectorAll("button").forEach(b=>{b.onclick=()=>{const en=entry();en.j.pdone=en.j.pdone===b.dataset.v?"":b.dataset.v;paintPD();persist();drawWeek()}});paintPD()}
-  const liftsLeft=p.l.length&&p.l.some((x,i)=>!e.done["ex"+i]),wd=sel.getDay()>=1&&sel.getDay()<=5;
+  const liftsLeft=p.l.length&&p.l.some(x=>!e.done[K(x)]),wd=sel.getDay()>=1&&sel.getDay()<=5;
   const order=[[$("secLift"),p.l.length>0,!liftsLeft],[$("practiceBox"),!mt.length&&wd,!!(e.j.throw||e.j.drills||e.j.nthrows)],[$("meetBox"),mt.length>0,series(e).length>0],[$("secJour"),true,!!(e.j.effort||e.j.sleep||e.j.felt||e.j.good)]];
   let opened=false;order.forEach(([d,vis,done])=>{d.open=vis&&!done&&!opened;if(d.open)opened=true});
   $("secLift").hidden=!p.l.length;$("mob").open=false;
 }
 function updSums(){const p=planFor(sel),e=entry(),mt=meetsOn(key(sel)).length>0;
   const set=(id,t,ok)=>{const n=$(id);n.textContent=t;n.className="sm"+(ok?" ok":"")};
-  const n=p.l.length,d=p.l.filter((x,i)=>e.done["ex"+i]).length;set("smLift",n?d+" of "+n+" done":"",n&&d===n);
+  const n=p.l.length,d=p.l.filter(x=>e.done[K(x)]).length;set("smLift",n?d+" of "+n+" done":"",n&&d===n);
   const pb=[];if(e.j.throw&&pracBest(e)!==null)pb.push("Full "+fmt(pracBest(e)));if(e.j.stand&&pracBest(e,"stand")!==null)pb.push("Stand "+fmt(pracBest(e,"stand")));
   set("smPrac",pb.length?pb.join(" · "):e.j.drills||e.j.nthrows?"Logged":"Not logged",pb.length>0||!!e.j.drills);
   const mb=meetBest(e),sr=series(e);set("smMeet",mb!==null?"Best "+fmt(mb)+(e.j.place?" · "+ordn(e.j.place):""):sr.length?sr.length+" attempts":"Not logged",mb!==null);
@@ -1068,7 +1059,7 @@ function dayText(k,out){
   const e=norm(data[k]),d=parse(k),pl=planFor(d);
   out.push(FULL[d.getDay()]+" "+k+": "+pl.t);
   const mt0=meetsOn(k),mt=mt0.length?mt0:hasMeetRes(k)?["Meet"]:[];if(mt.length)out.push("Meet: "+mt.join("; "));
-  pl.l.forEach((x,i)=>{const id="ex"+i,ns=String(x[1]).match(/^(\d+) x /);if(e.done[id]||e.w[id]||e.n[id])out.push("- "+x[0]+(e.done[id]?" (done)":e.n[id]&&ns?" ("+e.n[id]+"/"+ns[1]+" sets)":" (not checked)")+(e.w[id]?": "+wTxt(x[0],e.w[id]):""))});
+  pl.l.forEach(x=>{const id=K(x),ns=String(x[1]).match(/^(\d+) x /);if(e.done[id]||e.w[id]||e.n[id])out.push("- "+x[0]+(e.done[id]?" (done)":e.n[id]&&ns?" ("+e.n[id]+"/"+ns[1]+" sets)":" (not checked)")+(e.w[id]?": "+wTxt(x[0],e.w[id]):""))});
   const m=Object.keys(e.done).filter(a=>e.done[a]&&a[0]==="m").length;
   if(m)out.push("Mobility: "+m+" moves done");
   if(e.p&&(e.p.bj||e.p.oh))out.push("Power check: broad jump "+(e.p.bj||"–")+", overhead med ball throw "+(e.p.oh||"–")+(e.p.mb?" ("+e.p.mb+" lb ball)":""));
@@ -1106,7 +1097,7 @@ $("restoreBtn").onclick=()=>{const msg=$("restoreMsg");let o;
   if(!o||!o.data||typeof o.data!=="object"||Array.isArray(o.data)){msg.textContent="That doesn’t look like a backup code. Paste the whole code.";return}
   if(!armed){armed=true;$("restoreBtn").textContent="Tap again to replace this phone’s log";msg.textContent="Restoring replaces every entry on this phone with the backup.";return}
   armed=false;$("restoreBtn").textContent="Restore from backup";
-  const cd=cleanData(o.data),skipped=Object.keys(o.data).length-Object.keys(cd).length;data=cd;sd=cleanSeason(o.season);persist();ssave();$("restoreText").value="";
+  const cd=cleanData(o.data),skipped=Object.keys(o.data).length-Object.keys(cd).length;data=cd;migrateIds();sd=cleanSeason(o.season);persist();ssave();$("restoreText").value="";
   msg.textContent="Restored "+Object.keys(data).filter(hasData).length+" entries."+(skipped>0?" Skipped "+skipped+" damaged "+(skipped===1?"entry":"entries")+".":"");drawHist();drawAll()};
 $("restoreText").oninput=()=>{armed=false;$("restoreBtn").textContent="Restore from backup"};
 
@@ -1168,7 +1159,7 @@ function drawProgress(){
   const FD=v=>{v=Math.abs(v);return Math.round(v*48)/4<12?(Math.round(v*48)/4)+"″":FT(v)};
   {const hb=$("pHabits");hb.textContent="";const ks=Object.keys(data).filter(hasData);
     const ht=(lab,val,sub)=>{const t=el("div",{"class":"tile"});t.appendChild(el("small",{},lab));t.appendChild(el("b",{},val));if(sub)t.appendChild(el("span",{},sub));hb.appendChild(t)};
-    const lifts=ks.filter(k=>{const e=norm(data[k]),pl=planFor(parse(k));return pl.lift&&pl.l.some((x,i)=>e.done["ex"+i])}).length;
+    const lifts=ks.filter(k=>{const e=norm(data[k]),pl=planFor(parse(k));return pl.lift&&pl.l.some(x=>e.done[K(x)])}).length;
     const sl=ks.map(k=>data[k].j&&data[k].j.sleep).filter(v=>v!==""&&v!=null&&!isNaN(+v)).map(Number),s8=sl.filter(v=>v>=8).length;
     const jn=ks.filter(k=>{const j=data[k].j||{};return j.effort||j.felt||j.good||j.fix}).length;
     const fl=ks.filter(k=>data[k].j&&data[k].j.filmed),sn=fl.filter(k=>data[k].j.sent).length;
@@ -1331,7 +1322,62 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)rollDay()}
   $("instX").onclick=()=>{$("instBox").hidden=true;try{localStorage.setItem("tt:instDismissed","1")}catch(x){}};
   if(!inFrame&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)return navigator.storage.persist()}).catch(()=>{})}catch(x){}}
-drawAll();
+// ---- Workout plan: permanent exercise IDs + coach plan file (plan.csv) ----
+const BUILT={plan:PLAN,sprint:SPRINT,lbh:Object.assign({},LBH),noteh:Object.assign({},NOTEH),min:Object.assign({},MIN)};
+function useBuilt(){PLAN=BUILT.plan;SPRINT=BUILT.sprint;fill(LBH,BUILT.lbh);fill(NOTEH,BUILT.noteh);fill(MIN,BUILT.min)}
+function fill(o,src){Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,src)}
+// Older logs keyed exercises by position (ex0, ex1...). Move them to permanent IDs using the built-in plan.
+function migrateIds(){const cur={plan:PLAN,sprint:SPRINT,lbh:Object.assign({},LBH),noteh:Object.assign({},NOTEH),min:Object.assign({},MIN)};useBuilt();let moved=0;
+  Object.keys(data).sort().forEach(k=>{const e=data[k];if(!e)return;norm(e);
+    const old=["done","w","n"].some(f=>Object.keys(e[f]).some(a=>/^ex\d+$/.test(a)));if(!old)return;
+    const pl=planFor(parse(k));["done","w","n"].forEach(f=>{Object.keys(e[f]).forEach(a=>{const m=a.match(/^ex(\d+)$/);if(!m)return;const x=pl.l[+m[1]];if(!x)return;
+      const nk=K(x);if(e[f][nk]===undefined||e[f][nk]===""||e[f][nk]===false||e[f][nk]===0)e[f][nk]=e[f][a];delete e[f][a]})});moved++});
+  PLAN=cur.plan;SPRINT=cur.sprint;fill(LBH,cur.lbh);fill(NOTEH,cur.noteh);fill(MIN,cur.min);
+  if(moved)setLS("tt:data",data);return moved}
+function csvRows(t){const rows=[];let row=[],f="",q=false;t=String(t).replace(/^﻿/,"");
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);rows.push(row);row=[];f=""}else f+=c}
+  if(f!==""||row.length){row.push(f);rows.push(row)}return rows}
+const PDAYS={mon:1,monday:1,tue:2,tues:2,tuesday:2,wed:3,wednesday:3,thu:4,thur:4,thurs:4,thursday:4,fri:5,friday:5,speed:"speed"};
+const PTYPES=["info","lift","practice","jump","grip","speed","other"];
+function parsePlan(text){const rows=csvRows(text).map(r=>r.map(c=>String(c).trim()));
+  const hi=rows.findIndex(r=>r.some(c=>c));if(hi<0)return {err:"The plan file is empty."};
+  const h=rows[hi].map(c=>c.toLowerCase().replace(/[^a-z]/g,"")),col=n=>h.indexOf(n);
+  const need=["day","type","id","exercise","details","log","minutes"],miss=need.filter(n=>col(n)<0);
+  if(miss.length)return {err:"The first row must be the column names. Missing: "+miss.join(", ")+"."};
+  const days={1:null,2:null,3:null,4:null,5:null},sp=[],lbh={},noteh={},min=Object.assign({},BUILT.min),seen={};
+  for(let r=hi+1;r<rows.length;r++){const R=rows[r],g=n=>R[col(n)]||"",ln="Row "+(r+1)+": ";if(!R.some(c=>c))continue;
+    const dv=PDAYS[g("day").toLowerCase()];if(!dv)return {err:ln+"day “"+g("day")+"” isn’t Mon, Tue, Wed, Thu, Fri or Speed."};
+    const ty=g("type").toLowerCase();if(PTYPES.indexOf(ty)<0)return {err:ln+"type “"+g("type")+"” should be one of: "+PTYPES.join(", ")+"."};
+    if(dv!=="speed"&&!days[dv])days[dv]={t:"",n:"",l:[]};
+    if(ty==="info"){if(dv!=="speed"){days[dv].t=g("exercise");days[dv].n=g("details")}continue}
+    const id=g("id").toLowerCase(),nm=g("exercise");
+    if(!/^[a-z0-9][a-z0-9-]*$/.test(id))return {err:ln+"the id “"+g("id")+"” should be lowercase letters, numbers and dashes, like front-squat."};
+    if(!nm)return {err:ln+"the exercise name is blank."};
+    const sk=dv+"|"+id;if(seen[sk])return {err:ln+"the id “"+id+"” is used twice on the same day."};seen[sk]=1;
+    const lg=g("log"),lgl=lg.toLowerCase();let hint="";
+    if(lgl==="none"||lg==="-")hint="-";else if(/^lb\b/.test(lgl)){lbh[nm]=lg.replace(/^lb\s*:?\s*/i,"")||"weight"}else if(lg){hint=lg;noteh[nm]=lg}
+    const mv=g("minutes");if(mv!==""){if(!/^\d+(\.\d+)?$/.test(mv))return {err:ln+"minutes should be a number."};min[nm]=+mv}else delete min[nm];
+    const x=[nm,g("details"),hint,id,ty];if(dv==="speed")sp.push(x);else days[dv].l.push(x)}
+  const plan={0:BUILT.plan[0],6:BUILT.plan[6]};
+  for(let d=1;d<=5;d++){if(!days[d])return {err:"No rows for "+FULL[d]+". Add an info row if it’s a day off."};
+    const b=BUILT.plan[d];plan[d]={t:days[d].t||b.t,n:days[d].n,l:days[d].l,lift:days[d].l.some(x=>x[4]==="lift")}}
+  return {plan,sprint:sp.length?sp:BUILT.sprint,lbh,noteh,min}}
+function applyPlan(P){PLAN=P.plan;SPRINT=P.sprint;fill(LBH,P.lbh);fill(NOTEH,P.noteh);fill(MIN,P.min)}
+let planInfo={src:"built"};
+function planLine(){const o=$("planSrc");if(!o)return;const dt=t=>{const d=new Date(t);return isNaN(d)?"":" Last checked "+md(d)+"."};
+  o.textContent=planInfo.src==="file"?"Workouts: from the coach’s plan file."+dt(planInfo.at):"Workouts: the built-in plan.";
+  if(planInfo.err)o.textContent+=" The plan file on GitHub has a problem, so the workouts didn’t change. Fix this and save it again: "+planInfo.err}
+migrateIds();
+{const c=getLS("tt:plan",null);if(c&&c.csv){const P=parsePlan(c.csv);if(!P.err){applyPlan(P);planInfo={src:"file",at:c.at}}}}
+function loadPlan(){if(typeof fetch!=="function")return;
+  fetch("plan.csv?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():null).then(t=>{if(t==null)return;
+    const c=getLS("tt:plan",null),P=parsePlan(t);
+    if(P.err){planInfo.err=P.err;planLine();return}
+    const changed=!c||c.csv!==t;applyPlan(P);planInfo={src:"file",at:Date.now()};setLS("tt:plan",{csv:t,at:Date.now()});planLine();
+    if(changed){drawAll();if(c)toast("Workout plan updated")}}).catch(()=>{})}
+drawAll();planLine();loadPlan();document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadPlan()});
 }
 </script>
 </body>

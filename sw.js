@@ -2,7 +2,8 @@
 // Pages: try the network first so updates from GitHub show up right away,
 // and fall back to the saved copy when there's no signal.
 // Images, icons and fonts: use the saved copy and refresh it in the background.
-const CACHE = "raider-throws-v1";
+// plan.csv (the workout plan) is never cached here.
+const CACHE = "raider-throws-v2";
 const SHELL = ["./", "./index.html", "./logo.png", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -24,6 +25,8 @@ self.addEventListener("fetch", e => {
   const isPage = req.mode === "navigate" || (url.origin === location.origin && url.pathname.endsWith(".html"));
   const isFont = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (url.origin !== location.origin && !isFont) return;
+  // The coach's plan file always comes straight from GitHub; the app keeps its own copy for offline use.
+  if (url.pathname.endsWith("/plan.csv")) return;
 
   if (isPage) {
     e.respondWith(

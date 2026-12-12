@@ -6,7 +6,7 @@ A phone-friendly training tracker for a high school shot putter. Log lifts, thro
 
 ## What it does
 
-- **Daily plan.** Three lift days (cleans and front squats, bench, kettlebell and med ball), Tuesday and Thursday mobility, jumps and grip work, and an optional weekend speed session.
+- **Daily plan, set by the coach.** Three lift days (cleans and front squats, bench, kettlebell and med ball), Tuesday and Thursday mobility, jumps and grip work, and an optional weekend speed session.
 - **Smart around meets.** Days before a meet get lighter on their own, with two light days before meets marked "big." Meet days show a warm-up checklist.
 - **Throw tracking.** Best full and stand throws in practice, how much the glide adds, and the full series at meets. Only meet marks count toward the qualifying goal.
 - **Strength and power checks.** Monthly sub-max checks (no one-rep max testing) set the working weights for the weeks that follow, plus broad jump and overhead med ball throw tracking.
@@ -28,23 +28,52 @@ There's no account, server or database. Everything an athlete logs stays in the 
 2. Add it to the home screen: Share, then Add to Home Screen on iPhone, or the menu, then Add to Home screen on Android.
 3. Use the same phone and browser every time.
 
-## Changing the plan
+## Changing the workouts (for the coach)
 
-The schedule lives near the top of the script in `index.html`:
+The weekly workouts live in **`plan.csv`**. Edit that one file and every athlete's app picks up the change the next time it opens, usually within about 10 minutes. Logged history is never lost.
 
-| List | What it controls |
+**Two ways to edit it**
+
+- **On GitHub:** open `plan.csv`, tap the pencil icon, make the change, then tap **Commit changes**.
+- **In Excel or Google Sheets:** download `plan.csv`, edit it as a spreadsheet, save it as CSV, then on GitHub choose **Add file**, then **Upload files**, and upload it with the same name.
+
+**The columns**
+
+| Column | What to put in it |
 |---|---|
-| `PLAN` | Each weekday's title, notes and exercises |
-| `SPRINT` | The weekend speed session |
-| `MIN` | Time estimates |
-| `SCHED`, `KEYD` | Preset meets and key dates |
-| `PHASES`, `DELOAD`, `TESTW` | Training phases, deload weeks and check weeks |
+| `day` | Mon, Tue, Wed, Thu, Fri, or Speed (the optional weekend speed session) |
+| `type` | `info`, `lift`, `practice`, `jump`, `grip`, `speed` or `other` (see below) |
+| `id` | A short permanent name, lowercase with dashes, like `front-squat`. Leave blank on `info` rows |
+| `exercise` | The name the athlete sees. On an `info` row, the day's title |
+| `details` | Sets and reps, like `5 x 5, moderate weight`. On an `info` row, the note shown at the top of the day |
+| `log` | `lb: bar` (or `lb: each dumbbell`, etc.) for a pounds box, `none` for no box, or any other text to use as the hint in a notes box |
+| `minutes` | Rough time for the time estimate. Can be blank |
 
-To change sets, reps or notes, edit the text. Add new exercises at the **end** of a day's list. Saved entries are matched to an exercise's position in the list, so reordering or deleting earlier exercises can attach old weights to the wrong one.
+**What the types do**
+
+- `info`: the day's title and note (one per day).
+- `lift`: weight-room work. A day with any `lift` row counts as a lifting day.
+- `practice`: team practice, with no log box. On a light day before a meet it switches to "a few crisp throws."
+- `jump` and `grip`: dropped on light days before meets, and cut by one set in deload weeks.
+- `speed`: the weekend speed session.
+- `other`: anything else, like a warm-up.
+
+**Rules that keep history safe**
+
+- **Never reuse an id for a different exercise.** History is tied to the id, not the name or position. Rename, reorder or change sets freely.
+- **To replace an exercise, give the new one a new id.** The old one's history stays in the log.
+- **Keep these ids** for the automatic features: `clean`, `front-squat` and `bench` (monthly strength checks and target weights) and `broad-jump` (monthly power check).
+- **Start sets and reps with a number and "x",** like `3 x 8`. That's what draws the tap-to-log set circles and lets light days halve the sets.
+- **Every day from Mon to Fri needs at least an `info` row.** For a day with no extra work, leave just the `info` row.
+
+**If something's wrong.** When the file has a mistake (a misspelled day, a duplicate id), the app keeps the last good plan and the How to use page names the row to fix.
+
+Automatic adjustments still apply on top of the file: meet days, light days before meets, deload weeks, and the weekend speed rules. Meets, deloads and phases are still set in `index.html` (`SCHED`, `DELOAD`, `PHASES`, `TESTW`).
 
 ## Files
 
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file)
+- `plan.csv`: the weekly workouts, editable by the coach
 - `logo.png`: header logo, shown for team spirit only
 - `manifest.webmanifest`: app name, colors and icons for installing on a phone
 - `sw.js`: offline support; pages load from GitHub when there's signal and from a saved copy when there isn't
@@ -57,4 +86,4 @@ Hosted with GitHub Pages. No build step and nothing to install.
 
 Open the site in Safari, tap the Share button, then Add to Home Screen. Always open it from the home screen icon: it works without signal and the log is kept safer than in a regular Safari tab.
 
-If you change any image or icon, change the version in the first lines of `sw.js` (for example `raider-throws-v2`) so phones pick up the new files.
+If you change any image or icon, change the version in the first lines of `sw.js` (for example from `raider-throws-v2` to `raider-throws-v3`) so phones pick up the new files.

@@ -1,0 +1,38 @@
+day,type,id,exercise,details,log,minutes
+Mon,info,,Day 1: Cleans + front squats,Do cleans before throwing if the coach allows it. Drop to 6 sets of 3 if lifting after practice.,,
+Mon,other,warmup-mobility,Warm-up mobility,"5 min, then light clean reps",none,10
+Mon,lift,clean,Cleans,"8 x 3, moderate weight, fast and clean",lb: bar,20
+Mon,lift,front-squat,Front squats,5 x 5,lb: bar,15
+Tue,info,,Practice day + jumps + grip,"Team practice. At home: 10 minutes of mobility, jumps, then grip work last. Quality over quantity: every jump fresh and explosive. Skip the jumps if legs are heavy. Stop any grip exercise that causes finger or wrist pain.",,
+Tue,practice,practice,Team practice,Shot put technique and throws,none,
+Tue,jump,broad-jump,Broad jumps,"3 x 3 standing broad jumps, full rest. Stick each landing","Notes, e.g. best jump 8 ft 2 in",5
+Tue,jump,box-jump,Box jumps,"3 x 3 onto a sturdy box or bench, step down. Full rest","Notes, e.g. 24 in box",5
+Tue,grip,dead-hang,Dead hangs,"3 x 20 to 30 sec from a pull-up bar, full grip","Notes, e.g. 30, 25, 25 sec",4
+Tue,grip,fingertip-pushup,Fingertip push-ups,"3 x 5 on the fingertips, on knees or against a wall to start","Notes, e.g. 5, 5, 4 on knees",3
+Wed,info,,Day 2: Bench,Add weight only when every rep is clean.,,
+Wed,lift,bench,Bench press,5 x 5,lb: bar,15
+Wed,lift,incline-bench,Incline bench,3 x 8,lb: bar,8
+Wed,lift,db-row,Dumbbell rows,3 x 10,lb: each dumbbell,8
+Wed,lift,db-press,Dumbbell shoulder press,3 x 10,lb: each dumbbell,7
+Wed,lift,cs-row,Chest-supported rows,"3 x 10, squeeze the shoulder blades at the top",lb: each dumbbell,7
+Wed,lift,face-pull,Face pulls,"3 x 15 with a band or cable, light and controlled","Band or cable setting, e.g. green band",5
+Thu,info,,Practice day + jumps + grip,"Team practice. Light mobility afterward, jumps, then grip work last. Quality over quantity: every jump fresh and explosive. Skip the jumps if legs are heavy. Stop any grip exercise that causes finger or wrist pain.",,
+Thu,practice,practice,Team practice,Shot put technique and throws,none,
+Thu,jump,broad-jump,Broad jumps,"3 x 3 standing broad jumps, full rest. Stick each landing","Notes, e.g. best jump 8 ft 2 in",5
+Thu,jump,box-jump,Box jumps,"3 x 3 onto a sturdy box or bench, step down. Full rest","Notes, e.g. 24 in box",5
+Thu,grip,farmer-carry,Farmer carries,"3 x 30 yd with heavy dumbbells or kettlebells, stand tall","Notes, e.g. 50 lb each hand",5
+Thu,grip,plate-pinch,Plate pinches,"3 x 20 sec, two smooth plates pinched together (or squeeze a tennis ball)","Notes, e.g. two 10 lb plates",3
+Fri,info,,Day 3: Kettlebell + med ball,Move fast and keep every rep crisp. No pull-ups to failure.,,
+Fri,lift,kb-swing,KB swings,4 x 12,lb: kettlebell,6
+Fri,lift,kb-clean,KB cleans,3 x 6 each side,lb: kettlebell,6
+Fri,lift,kb-press,KB presses,3 x 6 each side,lb: kettlebell,6
+Fri,lift,goblet-squat,Goblet squats,3 x 8,lb: dumbbell or kettlebell,5
+Fri,lift,lunge,Lunges,3 x 8 each side,"lb: each hand, 0 if bodyweight",6
+Fri,lift,pullup,Pull-ups (or rows if no bar),3 x max,"Reps, e.g. 8, 7, 6",5
+Fri,lift,mb-rotational,Med ball rotational throws,3 x 5,lb: ball,5
+Fri,lift,mb-overhead,Med ball overhead throws,3 x 5,lb: ball,4
+Speed,speed,sp-warmup,Warm-up jog and drills,"10 min: easy jog, leg swings, A-skips, high knees, butt kicks",,10
+Speed,speed,accel,Accelerations,"6 x 20 yd from a standing start. Walk back, full rest between","Notes, e.g. 6 done, felt quick",8
+Speed,speed,sp-broad-jump,Standing broad jumps,"3 x 3, full rest. Stick each landing","Notes, e.g. best jump 8 ft",5
+Speed,speed,flying-sprint,Flying sprints,"3 x 20 yd at about 90% after a 15 yd build-up, 2 min rest","Notes, e.g. 3 done",8
+Speed,speed,cool-down,Cool-down,"5 min walk, then hamstring and hip flexor stretches",none,5

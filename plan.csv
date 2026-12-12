@@ -1,4 +1,4 @@
-day,type,id,exercise,details,log,minutes
+day,type,id,exercise,details,log,minutes,week
 Mon,info,,Day 1: Cleans + front squats,Do cleans before throwing if the coach allows it. Drop to 6 sets of 3 if lifting after practice.,,
 Mon,other,warmup-mobility,Warm-up mobility,"5 min, then light clean reps",none,10
 Mon,lift,clean,Cleans,"8 x 3, moderate weight, fast and clean",lb: bar,20
